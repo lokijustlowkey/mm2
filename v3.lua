@@ -7,25 +7,122 @@ local TextChatService = game:GetService("TextChatService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AssetService = game:GetService("AssetService")
 local Lighting = game:GetService("Lighting")
-local MarketplaceService = game:GetService("MarketplaceService")
 
 local LocalPlayer = Players.LocalPlayer
 if not LocalPlayer then
 	return
 end
 
+local THEMES = {
+	Obsidian = {
+		Primary = Color3.fromRGB(16, 16, 20),
+		Surface = Color3.fromRGB(24, 24, 30),
+		Control = Color3.fromRGB(36, 36, 44),
+		Accent = Color3.fromRGB(92, 96, 108),
+		Text = Color3.fromRGB(242, 244, 248),
+		Muted = Color3.fromRGB(160, 166, 178),
+		Border = Color3.fromRGB(4, 4, 6),
+	},
+	Ivory = {
+		Primary = Color3.fromRGB(238, 240, 244),
+		Surface = Color3.fromRGB(224, 228, 234),
+		Control = Color3.fromRGB(204, 210, 218),
+		Accent = Color3.fromRGB(255, 255, 255),
+		Text = Color3.fromRGB(10, 10, 14),
+		Muted = Color3.fromRGB(58, 62, 70),
+		Border = Color3.fromRGB(4, 4, 6),
+	},
+	Crimson = {
+		Primary = Color3.fromRGB(178, 24, 38),
+		Surface = Color3.fromRGB(132, 18, 28),
+		Control = Color3.fromRGB(96, 14, 22),
+		Accent = Color3.fromRGB(235, 48, 66),
+		Text = Color3.fromRGB(252, 244, 246),
+		Muted = Color3.fromRGB(224, 178, 184),
+		Border = Color3.fromRGB(4, 4, 6),
+	},
+	Cobalt = {
+		Primary = Color3.fromRGB(28, 92, 212),
+		Surface = Color3.fromRGB(20, 68, 162),
+		Control = Color3.fromRGB(16, 50, 122),
+		Accent = Color3.fromRGB(68, 142, 255),
+		Text = Color3.fromRGB(244, 248, 255),
+		Muted = Color3.fromRGB(182, 204, 242),
+		Border = Color3.fromRGB(4, 4, 6),
+	},
+	Emerald = {
+		Primary = Color3.fromRGB(20, 158, 86),
+		Surface = Color3.fromRGB(15, 118, 64),
+		Control = Color3.fromRGB(12, 86, 48),
+		Accent = Color3.fromRGB(48, 224, 126),
+		Text = Color3.fromRGB(242, 255, 248),
+		Muted = Color3.fromRGB(174, 228, 198),
+		Border = Color3.fromRGB(4, 4, 6),
+	},
+	Amber = {
+		Primary = Color3.fromRGB(218, 116, 18),
+		Surface = Color3.fromRGB(168, 88, 14),
+		Control = Color3.fromRGB(122, 64, 10),
+		Accent = Color3.fromRGB(255, 156, 42),
+		Text = Color3.fromRGB(12, 10, 8),
+		Muted = Color3.fromRGB(42, 30, 18),
+		Border = Color3.fromRGB(4, 4, 6),
+	},
+	Burgundy = {
+		Primary = Color3.fromRGB(116, 20, 42),
+		Surface = Color3.fromRGB(86, 14, 32),
+		Control = Color3.fromRGB(62, 10, 24),
+		Accent = Color3.fromRGB(168, 36, 66),
+		Text = Color3.fromRGB(250, 242, 245),
+		Muted = Color3.fromRGB(214, 174, 184),
+		Border = Color3.fromRGB(4, 4, 6),
+	},
+	Rose = {
+		Primary = Color3.fromRGB(218, 84, 142),
+		Surface = Color3.fromRGB(172, 62, 112),
+		Control = Color3.fromRGB(126, 44, 82),
+		Accent = Color3.fromRGB(255, 134, 186),
+		Text = Color3.fromRGB(14, 8, 12),
+		Muted = Color3.fromRGB(54, 26, 40),
+		Border = Color3.fromRGB(4, 4, 6),
+	},
+	Midnight = {
+		Primary = Color3.fromRGB(86, 36, 188),
+		Surface = Color3.fromRGB(62, 26, 142),
+		Control = Color3.fromRGB(44, 18, 104),
+		Accent = Color3.fromRGB(138, 82, 255),
+		Text = Color3.fromRGB(246, 242, 255),
+		Muted = Color3.fromRGB(196, 182, 236),
+		Border = Color3.fromRGB(4, 4, 6),
+	},
+	Slate = {
+		Primary = Color3.fromRGB(96, 106, 120),
+		Surface = Color3.fromRGB(72, 80, 92),
+		Control = Color3.fromRGB(52, 58, 68),
+		Accent = Color3.fromRGB(146, 158, 174),
+		Text = Color3.fromRGB(244, 246, 250),
+		Muted = Color3.fromRGB(198, 204, 214),
+		Border = Color3.fromRGB(4, 4, 6),
+	},
+}
+
+local THEME_ORDER = {
+	"Obsidian",
+	"Ivory",
+	"Crimson",
+	"Cobalt",
+	"Emerald",
+	"Amber",
+	"Burgundy",
+	"Rose",
+	"Midnight",
+	"Slate",
+}
+
 local COLOR_BG = Color3.fromRGB(6, 6, 8)
-local COLOR_PANEL = Color3.fromRGB(11, 11, 14)
-local COLOR_ROW = Color3.fromRGB(18, 18, 22)
-local COLOR_BORDER = Color3.fromRGB(228, 232, 238)
-local COLOR_WALLHOP_ACCENT = Color3.fromRGB(196, 36, 48)
-local COLOR_MUTED = Color3.fromRGB(132, 138, 148)
-local COLOR_TEXT = Color3.fromRGB(242, 244, 248)
-local COLOR_OFF = Color3.fromRGB(30, 30, 36)
-local COLOR_ON = Color3.fromRGB(238, 240, 245)
-local COLOR_ON_TEXT = Color3.fromRGB(8, 8, 10)
 local COLOR_WHITE = Color3.fromRGB(255, 255, 255)
-local COLOR_EMOTE_BG = Color3.fromRGB(72, 76, 84)
+local COLOR_BLACK = Color3.fromRGB(4, 4, 6)
+local COLOR_WALLHOP_ACCENT = Color3.fromRGB(196, 36, 48)
 
 local ROLE_COLORS = {
 	Murderer = Color3.fromRGB(235, 28, 38),
@@ -37,8 +134,8 @@ local GUN_COLOR = Color3.fromRGB(16, 255, 92)
 local COIN_COLOR = Color3.fromRGB(235, 214, 112)
 local DEAD_CHAT_COLOR = Color3.fromRGB(175, 182, 194)
 
-local PANEL_WIDTH = 290
-local PANEL_HEIGHT = 560
+local PANEL_WIDTH = 294
+local PANEL_HEIGHT = 564
 local HEADER_HEIGHT = 44
 
 local MAX_COIN_HIGHLIGHTS = 48
@@ -48,6 +145,7 @@ local COIN_FULL_MAP_RANGE = 10000
 local ROLE_SCAN_INTERVAL = 0.2
 local COIN_SORT_INTERVAL = 0.25
 local GUN_FALLBACK_INTERVAL = 0.75
+local PLAYER_LIST_REFRESH_INTERVAL = 60
 
 local WALK_SPEED_MIN = 16
 local WALK_SPEED_MAX = 60
@@ -57,7 +155,10 @@ local JUMP_HEIGHT_MIN = 7.2
 local JUMP_HEIGHT_MAX = 60
 local JUMP_HEIGHT_DEFAULT = 7.2
 
-local DEFAULT_WALLHOP_POS = { 0.84, 0, 0.74, 0 }
+local GHOST_DURATION = 5.0
+
+local DEFAULT_WALLHOP_POS = { 0.84, 0, 0.70, 0 }
+local DEFAULT_GHOST_POS = { 0.84, 0, 0.82, 0 }
 local DEFAULT_WATCHER_POS = { 0.04, 0, 0.16, 0 }
 
 local OriginalLighting = {
@@ -76,27 +177,10 @@ end
 
 local saved = type(env.AceEspSavedState) == "table" and env.AceEspSavedState or {}
 local savedPos = type(saved.WallHopBtnPos) == "table" and saved.WallHopBtnPos or DEFAULT_WALLHOP_POS
+local savedGhostPos = type(saved.GhostBtnPos) == "table" and saved.GhostBtnPos or DEFAULT_GHOST_POS
 local savedWatcherPos = type(saved.WatcherBtnPos) == "table" and saved.WatcherBtnPos or DEFAULT_WATCHER_POS
 local savedMode = (saved.WallHopMode == "V1" or saved.WallHopMode == "V2") and saved.WallHopMode or "V2"
-
-local savedEmotes = {}
-if type(saved.Emotes) == "table" then
-	for _, entry in ipairs(saved.Emotes) do
-		if type(entry) == "table" and entry.id then
-			local pos = type(entry.pos) == "table" and entry.pos or { 0.72, 0, 0.52, 0 }
-			table.insert(savedEmotes, {
-				id = tostring(entry.id),
-				name = tostring(entry.name or ("Emote " .. tostring(entry.id))),
-				pos = {
-					tonumber(pos[1]) or 0.72,
-					tonumber(pos[2]) or 0,
-					tonumber(pos[3]) or 0.52,
-					tonumber(pos[4]) or 0,
-				},
-			})
-		end
-	end
-end
+local savedTheme = THEMES[saved.Theme] and saved.Theme or "Obsidian"
 
 local savedToggleKey = Enum.KeyCode.Delete
 if type(saved.UiToggleKeyName) == "string" and Enum.KeyCode[saved.UiToggleKeyName] then
@@ -104,7 +188,8 @@ if type(saved.UiToggleKeyName) == "string" and Enum.KeyCode[saved.UiToggleKeyNam
 end
 
 local State = {
-	ActiveTab = (saved.ActiveTab == "ESP" or saved.ActiveTab == "Character" or saved.ActiveTab == "Settings") and saved.ActiveTab or "ESP",
+	ActiveTab = (saved.ActiveTab == "ESP" or saved.ActiveTab == "Character" or saved.ActiveTab == "Teleports" or saved.ActiveTab == "Settings") and saved.ActiveTab or "ESP",
+	Theme = savedTheme,
 	UiVisible = saved.UiVisible ~= false,
 	Minimized = saved.Minimized == true,
 	Terminated = false,
@@ -134,6 +219,12 @@ local State = {
 		tonumber(savedPos[3]) or DEFAULT_WALLHOP_POS[3],
 		tonumber(savedPos[4]) or DEFAULT_WALLHOP_POS[4],
 	},
+	GhostBtnPos = {
+		tonumber(savedGhostPos[1]) or DEFAULT_GHOST_POS[1],
+		tonumber(savedGhostPos[2]) or DEFAULT_GHOST_POS[2],
+		tonumber(savedGhostPos[3]) or DEFAULT_GHOST_POS[3],
+		tonumber(savedGhostPos[4]) or DEFAULT_GHOST_POS[4],
+	},
 	WatcherBtnPos = {
 		tonumber(savedWatcherPos[1]) or DEFAULT_WATCHER_POS[1],
 		tonumber(savedWatcherPos[2]) or DEFAULT_WATCHER_POS[2],
@@ -144,25 +235,18 @@ local State = {
 	WalkSpeed = math.clamp(tonumber(saved.WalkSpeed) or WALK_SPEED_DEFAULT, WALK_SPEED_MIN, WALK_SPEED_MAX),
 	JumpHeightEnabled = saved.JumpHeightEnabled == true,
 	JumpHeight = math.clamp(tonumber(saved.JumpHeight) or JUMP_HEIGHT_DEFAULT, JUMP_HEIGHT_MIN, JUMP_HEIGHT_MAX),
+	AntiFling = saved.AntiFling ~= false,
+	TargetPlayerName = type(saved.TargetPlayerName) == "string" and saved.TargetPlayerName or "",
 
 	FullBright = saved.FullBright == true,
-	NightMode = saved.NightMode == false and false or (saved.NightMode == true),
+	NightMode = saved.NightMode == true,
 	UiTransparency = math.clamp(tonumber(saved.UiTransparency) or 0.0, 0, 0.7),
-
-	Emotes = savedEmotes,
 }
 
 local function persistState()
-	local emotesCopy = {}
-	for _, e in ipairs(State.Emotes) do
-		table.insert(emotesCopy, {
-			id = e.id,
-			name = e.name,
-			pos = { e.pos[1], e.pos[2], e.pos[3], e.pos[4] },
-		})
-	end
 	env.AceEspSavedState = {
 		ActiveTab = State.ActiveTab,
+		Theme = State.Theme,
 		UiVisible = State.UiVisible,
 		Minimized = State.Minimized,
 		UiToggleKeyName = State.UiToggleKey.Name,
@@ -183,15 +267,17 @@ local function persistState()
 		WallHop = State.WallHop,
 		WallHopMode = State.WallHopMode,
 		WallHopBtnPos = { State.WallHopBtnPos[1], State.WallHopBtnPos[2], State.WallHopBtnPos[3], State.WallHopBtnPos[4] },
+		GhostBtnPos = { State.GhostBtnPos[1], State.GhostBtnPos[2], State.GhostBtnPos[3], State.GhostBtnPos[4] },
 		WatcherBtnPos = { State.WatcherBtnPos[1], State.WatcherBtnPos[2], State.WatcherBtnPos[3], State.WatcherBtnPos[4] },
 		WalkSpeedEnabled = State.WalkSpeedEnabled,
 		WalkSpeed = State.WalkSpeed,
 		JumpHeightEnabled = State.JumpHeightEnabled,
 		JumpHeight = State.JumpHeight,
+		AntiFling = State.AntiFling,
+		TargetPlayerName = State.TargetPlayerName,
 		FullBright = State.FullBright,
 		NightMode = State.NightMode,
 		UiTransparency = State.UiTransparency,
-		Emotes = emotesCopy,
 	}
 end
 
@@ -236,15 +322,19 @@ local TabPages = {}
 local TabButtons = {}
 local WallHopModeBtnRef = nil
 local ToggleKeyBtnRef = nil
+local ThemeDropdownBtnRef = nil
+local ThemeDropdownListRef = nil
+local PlayerDropdownBtnRef = nil
+local PlayerDropdownListRef = nil
+local TargetBoxRef = nil
+local StatusLabelRef = nil
 local WalkSpeedUI = nil
 local JumpHeightUI = nil
 local TransparencyUI = nil
-local EmoteListFrame = nil
-local EmoteFloatingButtons = {}
-local EmoteListRows = {}
-local ActiveEmoteTrack = nil
 local FloatingWallHopBtn = nil
 local FloatingWallHopStroke = nil
+local FloatingGhostBtn = nil
+local FloatingGhostStroke = nil
 local FloatingWatcherBtn = nil
 local WatcherEyeRuntime = nil
 local ScreenGuiRef = nil
@@ -256,6 +346,28 @@ local rescanScheduled = false
 local healingContainers = false
 local terminateAll = nil
 local ActiveDrags = {}
+local SkinnedPanels = {}
+local SkinnedRows = {}
+local SkinnedControls = {}
+local SkinnedInputs = {}
+local SkinnedBorders = {}
+local SkinnedText = {}
+local SkinnedMuted = {}
+local SavedPartCollisions = {}
+local GhostActive = false
+local GhostToken = 0
+local GhostSavedTrans = {}
+local ActiveFlingTask = nil
+
+local function currentTheme()
+	return THEMES[State.Theme] or THEMES.Obsidian
+end
+
+local function setStatus(msg)
+	if StatusLabelRef and StatusLabelRef.Parent then
+		StatusLabelRef.Text = tostring(msg)
+	end
+end
 
 local function trackConn(conn)
 	if conn then
@@ -273,9 +385,9 @@ end
 
 local function addStroke(inst, thickness, transparency, color)
 	local s = Instance.new("UIStroke")
-	s.Thickness = thickness or 1
+	s.Thickness = thickness or 1.25
 	s.Transparency = transparency or 0
-	s.Color = color or COLOR_BORDER
+	s.Color = color or COLOR_BLACK
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = inst
 	return s
@@ -572,16 +684,17 @@ local function countKnifeHolders()
 	return count
 end
 
+-- Wall Hop: lower jump height + aggressive flick
 local WallHop = {
 	Enabled = false,
 	HoldingButton = false,
-	RayDistance = 3.8,
-	HopPower = 58,
-	PushSpeed = 14,
-	FlickAngleDeg = 76,
-	FlickTurnTime = 0.11,
-	FlickHoldTime = 0.16,
-	Cooldown = 0.18,
+	RayDistance = 4.2,
+	HopPower = 47,
+	PushSpeed = 20,
+	FlickAngleDeg = 108,
+	FlickTurnTime = 0.075,
+	FlickHoldTime = 0.14,
+	Cooldown = 0.16,
 	LastHop = 0,
 	FlickToken = 0,
 	ActiveFlick = nil,
@@ -646,7 +759,7 @@ local function stepWallHopFlick(dt)
 	end
 	flick.Elapsed += dt
 	local turnAlpha = math.clamp(flick.Elapsed / math.max(WallHop.FlickTurnTime, 0.01), 0, 1)
-	local eased = 1 - ((1 - turnAlpha) ^ 3)
+	local eased = 1 - ((1 - turnAlpha) ^ 4)
 	local deltaYaw = ((flick.TargetYaw - flick.StartYaw + math.pi) % (math.pi * 2)) - math.pi
 	root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, flick.StartYaw + deltaYaw * eased, 0)
 	if flick.Elapsed >= WallHop.FlickHoldTime then
@@ -671,7 +784,7 @@ local function triggerFlickAnimation(hum, root, normal)
 	}
 	local flickDir = (CFrame.Angles(0, targetYaw, 0)).LookVector
 	local pushDir = normal and away or flickDir
-	local launchDir = pushDir * 0.75 + flickDir * 0.25
+	local launchDir = pushDir * 0.72 + flickDir * 0.28
 	if launchDir.Magnitude > 0.01 then
 		launchDir = launchDir.Unit
 	end
@@ -741,6 +854,261 @@ local function setWallHopEnabled(enabled)
 	end
 end
 
+-- Ghost ability: client-side invisibility for 5 seconds, auto-off
+local function restoreGhostCharacter()
+	local char = LocalPlayer.Character
+	if char then
+		for inst, prev in pairs(GhostSavedTrans) do
+			if inst and inst.Parent then
+				pcall(function()
+					if inst:IsA("BasePart") then
+						inst.LocalTransparencyModifier = prev.ltm or 0
+						inst.Transparency = prev.t or 0
+					elseif inst:IsA("Decal") then
+						inst.Transparency = prev.t or 0
+					end
+				end)
+			end
+		end
+	end
+	table.clear(GhostSavedTrans)
+end
+
+local function setGhostAbility(enabled)
+	GhostToken += 1
+	local token = GhostToken
+	if not enabled or State.Terminated then
+		GhostActive = false
+		restoreGhostCharacter()
+		if FloatingGhostBtn then
+			FloatingGhostBtn.Text = "GHOST"
+			FloatingGhostBtn.TextColor3 = COLOR_BLACK
+			if FloatingGhostStroke then
+				FloatingGhostStroke.Color = COLOR_BLACK
+			end
+		end
+		setStatus("Ghost: OFF")
+		return
+	end
+
+	GhostActive = true
+	table.clear(GhostSavedTrans)
+	local char = LocalPlayer.Character
+	if char then
+		for _, desc in ipairs(char:GetDescendants()) do
+			if desc:IsA("BasePart") and desc.Name ~= "HumanoidRootPart" then
+				GhostSavedTrans[desc] = { t = desc.Transparency, ltm = desc.LocalTransparencyModifier }
+				pcall(function()
+					desc.LocalTransparencyModifier = 1
+					desc.Transparency = 1
+				end)
+			elseif desc:IsA("Decal") then
+				GhostSavedTrans[desc] = { t = desc.Transparency }
+				pcall(function()
+					desc.Transparency = 1
+				end)
+			end
+		end
+	end
+
+	if FloatingGhostBtn then
+		FloatingGhostBtn.Text = "GHOST\nON"
+		FloatingGhostBtn.TextColor3 = COLOR_WALLHOP_ACCENT
+		if FloatingGhostStroke then
+			FloatingGhostStroke.Color = COLOR_WALLHOP_ACCENT
+		end
+	end
+	setStatus("Ghost: ON (5s)")
+
+	task.delay(GHOST_DURATION, function()
+		if token == GhostToken and GhostActive and not State.Terminated then
+			setGhostAbility(false)
+		end
+	end)
+end
+
+-- Anti-Fling & Fling
+local function applyAntiFling()
+	local char = LocalPlayer.Character
+	if not char then
+		return
+	end
+	if not State.AntiFling or State.Terminated then
+		for part, canCollide in pairs(SavedPartCollisions) do
+			if part and part.Parent then
+				pcall(function()
+					part.CanCollide = canCollide
+				end)
+			end
+		end
+		table.clear(SavedPartCollisions)
+		return
+	end
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Character then
+			for _, part in ipairs(plr.Character:GetDescendants()) do
+				if part:IsA("BasePart") then
+					if SavedPartCollisions[part] == nil then
+						SavedPartCollisions[part] = part.CanCollide
+					end
+					if part.CanCollide then
+						pcall(function()
+							part.CanCollide = false
+						end)
+					end
+				end
+			end
+		end
+	end
+
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if root and root.AssemblyAngularVelocity.Magnitude > 60 then
+		pcall(function()
+			root.AssemblyAngularVelocity = Vector3.zero
+		end)
+	end
+end
+
+local function findTargetPlayer(queryText)
+	local q = string.lower((queryText or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+	if q == "" then
+		return nil
+	end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and (plr.Name:lower() == q or plr.DisplayName:lower() == q) then
+			return plr
+		end
+	end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and (plr.Name:lower():find(q, 1, true) or plr.DisplayName:lower():find(q, 1, true)) then
+			return plr
+		end
+	end
+	return nil
+end
+
+local function getCharacterRoot(player)
+	local char = player and player.Character
+	if not char then
+		return nil
+	end
+	return char:FindFirstChild("HumanoidRootPart") or char:FindFirstChildWhichIsA("BasePart")
+end
+
+local function teleportToCFrame(cf)
+	local myRoot = getCharacterRoot(LocalPlayer)
+	if not myRoot or not cf then
+		return false
+	end
+	pcall(function()
+		myRoot.AssemblyLinearVelocity = Vector3.zero
+		myRoot.AssemblyAngularVelocity = Vector3.zero
+		myRoot.CFrame = cf
+	end)
+	return true
+end
+
+local function findMapAnchor()
+	local mapFolder = Workspace:FindFirstChild("Map") or Workspace:FindFirstChild("CurrentMap")
+	if mapFolder then
+		local part = mapFolder:FindFirstChildWhichIsA("BasePart", true)
+		if part then
+			return part.CFrame + Vector3.new(0, 6, 0)
+		end
+	end
+	for _, inst in ipairs(Workspace:GetChildren()) do
+		local n = inst.Name:lower()
+		if n:find("map") and not n:find("lobby") then
+			local part = inst:FindFirstChildWhichIsA("BasePart", true)
+			if part then
+				return part.CFrame + Vector3.new(0, 6, 0)
+			end
+		end
+	end
+	return nil
+end
+
+local function findLobbyAnchor()
+	local lobby = Workspace:FindFirstChild("Lobby") or Workspace:FindFirstChild("SpawnLocation")
+	if lobby then
+		if lobby:IsA("BasePart") then
+			return lobby.CFrame + Vector3.new(0, 5, 0)
+		end
+		local part = lobby:FindFirstChildWhichIsA("BasePart", true)
+		if part then
+			return part.CFrame + Vector3.new(0, 5, 0)
+		end
+	end
+	return nil
+end
+
+local function flingTargetPlayer()
+	local target = findTargetPlayer(State.TargetPlayerName)
+	if not target then
+		setStatus("Fling: player not found")
+		return
+	end
+	local myChar = LocalPlayer.Character
+	local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	local targetRoot = getCharacterRoot(target)
+	if not myRoot or not targetRoot then
+		setStatus("Fling: missing root")
+		return
+	end
+
+	if ActiveFlingTask then
+		task.cancel(ActiveFlingTask)
+		ActiveFlingTask = nil
+	end
+
+	local prevCF = myRoot.CFrame
+	local prevCollide = {}
+	for _, p in ipairs(myChar:GetDescendants()) do
+		if p:IsA("BasePart") then
+			prevCollide[p] = p.CanCollide
+			p.CanCollide = true
+		end
+	end
+
+	setStatus("Flinging " .. target.DisplayName .. "...")
+
+	ActiveFlingTask = task.spawn(function()
+		local deadline = os.clock() + 1.8
+		while os.clock() < deadline and not State.Terminated do
+			local tRoot = getCharacterRoot(target)
+			local r = getCharacterRoot(LocalPlayer)
+			if not tRoot or not r or isPlayerDead(target) then
+				break
+			end
+			pcall(function()
+				r.CFrame = tRoot.CFrame * CFrame.new(0, 0, -1.5)
+				r.AssemblyLinearVelocity = Vector3.new(0, 140, 0)
+				r.AssemblyAngularVelocity = Vector3.new(9999, 9999, 9999)
+			end)
+			RunService.Heartbeat:Wait()
+		end
+
+		local r = getCharacterRoot(LocalPlayer)
+		if r then
+			pcall(function()
+				r.AssemblyLinearVelocity = Vector3.zero
+				r.AssemblyAngularVelocity = Vector3.zero
+				r.CFrame = prevCF
+			end)
+		end
+		for p, c in pairs(prevCollide) do
+			if p and p.Parent then
+				pcall(function()
+					p.CanCollide = c
+				end)
+			end
+		end
+		ActiveFlingTask = nil
+		setStatus("Fling done: " .. target.DisplayName)
+	end)
+end
+
 local function syncCharacterStats(forceRestore)
 	local char = LocalPlayer.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -759,55 +1127,6 @@ local function syncCharacterStats(forceRestore)
 	local targetJump = State.JumpHeightEnabled and State.JumpHeight or JUMP_HEIGHT_DEFAULT
 	if hum.JumpHeight ~= targetJump then
 		hum.JumpHeight = targetJump
-	end
-end
-
-local function resolveEmoteName(assetIdStr)
-	local idNum = tonumber(assetIdStr)
-	if not idNum then
-		return "Emote " .. tostring(assetIdStr)
-	end
-	local name = "Emote " .. tostring(idNum)
-	pcall(function()
-		local info = MarketplaceService:GetProductInfo(idNum)
-		if info and type(info.Name) == "string" and info.Name ~= "" then
-			name = info.Name
-		end
-	end)
-	return name
-end
-
-local function playEmoteById(assetIdStr)
-	local clean = tostring(assetIdStr or ""):match("%d+")
-	if not clean then
-		return
-	end
-	local char = LocalPlayer.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if not hum then
-		return
-	end
-	local animator = hum:FindFirstChildOfClass("Animator")
-	if not animator then
-		animator = Instance.new("Animator")
-		animator.Parent = hum
-	end
-	if ActiveEmoteTrack then
-		pcall(function()
-			ActiveEmoteTrack:Stop(0.1)
-			ActiveEmoteTrack:Destroy()
-		end)
-		ActiveEmoteTrack = nil
-	end
-	local anim = Instance.new("Animation")
-	anim.AnimationId = "rbxassetid://" .. clean
-	local ok, track = pcall(function()
-		return animator:LoadAnimation(anim)
-	end)
-	if ok and track then
-		track.Priority = Enum.AnimationPriority.Action
-		track:Play(0.12)
-		ActiveEmoteTrack = track
 	end
 end
 
@@ -925,7 +1244,7 @@ local function ensurePlayerVisual(player)
 	lbl.TextSize = 12
 	lbl.TextStrokeColor3 = COLOR_BG
 	lbl.TextStrokeTransparency = 0.1
-	lbl.TextColor3 = COLOR_TEXT
+	lbl.TextColor3 = COLOR_WHITE
 	lbl.Parent = bb
 
 	local boxFrame = Instance.new("Frame")
@@ -1121,18 +1440,9 @@ local function clearCoinPool()
 end
 
 local function clearGunVisuals()
-	if GunHighlight then
-		GunHighlight:Destroy()
-		GunHighlight = nil
-	end
-	if GunSelectionBox then
-		GunSelectionBox:Destroy()
-		GunSelectionBox = nil
-	end
-	if GunBillboard then
-		GunBillboard:Destroy()
-		GunBillboard = nil
-	end
+	if GunHighlight then GunHighlight:Destroy() GunHighlight = nil end
+	if GunSelectionBox then GunSelectionBox:Destroy() GunSelectionBox = nil end
+	if GunBillboard then GunBillboard:Destroy() GunBillboard = nil end
 end
 
 local function ensureGunVisuals(gunInst, adorneePart)
@@ -1368,42 +1678,127 @@ local function buildWatcherEyeLogo(parent)
 	WatcherEyeRuntime = { mode = "fallback", mist = mist, mistStroke = mistStroke, iris = iris }
 end
 
-local function refreshToggleButtons()
+local function applyThemeAndTransparency()
+	local th = currentTheme()
+	local t = State.UiTransparency
+	local baseTrans = math.clamp(0.04 + t * 0.85, 0, 0.92)
+	local hdrTrans = math.clamp(0.08 + t * 0.8, 0, 0.92)
+
+	for _, f in ipairs(SkinnedPanels) do
+		if f and f.Parent then
+			f.BackgroundColor3 = th.Primary
+			f.BackgroundTransparency = (f == headerRef) and hdrTrans or baseTrans
+		end
+	end
+	for _, f in ipairs(SkinnedRows) do
+		if f and f.Parent then
+			f.BackgroundColor3 = th.Surface
+			f.BackgroundTransparency = math.clamp(t * 0.6, 0, 0.75)
+		end
+	end
+	for _, f in ipairs(SkinnedControls) do
+		if f and f.Parent then
+			f.BackgroundColor3 = th.Control
+		end
+	end
+	for _, f in ipairs(SkinnedInputs) do
+		if f and f.Parent then
+			f.BackgroundColor3 = COLOR_BLACK
+			f.TextColor3 = COLOR_WHITE
+		end
+	end
+	for _, s in ipairs(SkinnedBorders) do
+		if s and s.Parent then
+			s.Color = th.Border
+		end
+	end
+	for _, lbl in ipairs(SkinnedText) do
+		if lbl and lbl.Parent then
+			lbl.TextColor3 = th.Text
+		end
+	end
+	for _, lbl in ipairs(SkinnedMuted) do
+		if lbl and lbl.Parent then
+			lbl.TextColor3 = th.Muted
+		end
+	end
+
+	if ThemeDropdownBtnRef then
+		ThemeDropdownBtnRef.Text = State.Theme
+	end
+
 	for key, btn in pairs(ToggleButtons) do
 		local active = State[key] == true
 		btn.Text = active and "ON" or "OFF"
-		btn.BackgroundColor3 = active and COLOR_ON or COLOR_OFF
-		btn.TextColor3 = active and COLOR_ON_TEXT or COLOR_TEXT
+		btn.BackgroundColor3 = active and th.Accent or th.Control
+		btn.TextColor3 = (active and State.Theme == "Ivory") and COLOR_BLACK or th.Text
+	end
+	for name, btn in pairs(TabButtons) do
+		local active = (name == State.ActiveTab)
+		btn.BackgroundColor3 = active and th.Accent or th.Control
+		btn.TextColor3 = (active and State.Theme == "Ivory") and COLOR_BLACK or th.Text
 	end
 	if WallHopModeBtnRef then
 		local isV2 = State.WallHopMode == "V2"
 		WallHopModeBtnRef.Text = State.WallHopMode
-		WallHopModeBtnRef.BackgroundColor3 = isV2 and Color3.fromRGB(42, 12, 16) or COLOR_OFF
-		WallHopModeBtnRef.TextColor3 = isV2 and COLOR_WALLHOP_ACCENT or COLOR_TEXT
+		WallHopModeBtnRef.BackgroundColor3 = isV2 and COLOR_WALLHOP_ACCENT or th.Control
+		WallHopModeBtnRef.TextColor3 = COLOR_WHITE
 	end
 	if ToggleKeyBtnRef then
 		ToggleKeyBtnRef.Text = State.ListeningForToggleKey and "..." or State.UiToggleKey.Name
 	end
 	if FloatingWallHopBtn then
 		local active = State.WallHop == true
-		FloatingWallHopBtn.Text = active and ("WH " .. State.WallHopMode .. "\nON") or ("WH\n" .. State.WallHopMode)
+		FloatingWallHopBtn.Text = active and ("WH\n" .. State.WallHopMode .. " ON") or ("WH\n" .. State.WallHopMode)
 		FloatingWallHopBtn.BackgroundColor3 = COLOR_WHITE
-		FloatingWallHopBtn.BackgroundTransparency = active and 0.08 or 0.22
-		FloatingWallHopBtn.TextColor3 = active and COLOR_WALLHOP_ACCENT or COLOR_ON_TEXT
+		FloatingWallHopBtn.BackgroundTransparency = active and 0.12 or 0.35
+		FloatingWallHopBtn.TextColor3 = active and COLOR_WALLHOP_ACCENT or COLOR_BLACK
 		if FloatingWallHopStroke then
-			FloatingWallHopStroke.Color = active and COLOR_WALLHOP_ACCENT or COLOR_BG
-			FloatingWallHopStroke.Transparency = 0.1
+			FloatingWallHopStroke.Color = active and COLOR_WALLHOP_ACCENT or COLOR_BLACK
+			FloatingWallHopStroke.Transparency = 0.05
 		end
+	end
+	if FloatingGhostBtn then
+		FloatingGhostBtn.BackgroundColor3 = COLOR_WHITE
+		FloatingGhostBtn.BackgroundTransparency = GhostActive and 0.12 or 0.35
 	end
 end
 
-local function applyUiTransparency()
-	if not panelRef or not headerRef then
+local function refreshPlayerDropdownList()
+	if not PlayerDropdownListRef then
 		return
 	end
-	local t = State.UiTransparency
-	panelRef.BackgroundTransparency = math.clamp(0.04 + t * 0.85, 0, 0.92)
-	headerRef.BackgroundTransparency = math.clamp(0.08 + t * 0.8, 0, 0.92)
+	for _, child in ipairs(PlayerDropdownListRef:GetChildren()) do
+		if child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer then
+			local item = Instance.new("TextButton")
+			item.Size = UDim2.new(1, -4, 0, 26)
+			item.BackgroundColor3 = COLOR_BLACK
+			item.BorderSizePixel = 0
+			item.Text = plr.Name
+			item.Font = Enum.Font.GothamBold
+			item.TextSize = 11
+			item.TextColor3 = COLOR_WHITE
+			item.Parent = PlayerDropdownListRef
+			addCorner(item, 4)
+			addStroke(item, 1, 0.25, COLOR_BLACK)
+			trackConn(item.MouseButton1Click:Connect(function()
+				State.TargetPlayerName = plr.Name
+				if TargetBoxRef then
+					TargetBoxRef.Text = plr.Name
+				end
+				if PlayerDropdownBtnRef then
+					PlayerDropdownBtnRef.Text = plr.Name
+				end
+				PlayerDropdownListRef.Visible = false
+				persistState()
+			end))
+		end
+	end
 end
 
 local function setTab(tabName)
@@ -1411,11 +1806,9 @@ local function setTab(tabName)
 	for name, page in pairs(TabPages) do
 		page.Visible = (name == tabName)
 	end
-	for name, btn in pairs(TabButtons) do
-		local active = (name == tabName)
-		btn.BackgroundColor3 = active and COLOR_ON or COLOR_OFF
-		btn.TextColor3 = active and COLOR_ON_TEXT or COLOR_TEXT
-	end
+	if ThemeDropdownListRef then ThemeDropdownListRef.Visible = false end
+	if PlayerDropdownListRef then PlayerDropdownListRef.Visible = false end
+	applyThemeAndTransparency()
 	persistState()
 end
 
@@ -1437,10 +1830,12 @@ local function setToggle(key, val)
 		setWallHopEnabled(val)
 	elseif key == "WalkSpeedEnabled" or key == "JumpHeightEnabled" then
 		syncCharacterStats(false)
+	elseif key == "AntiFling" then
+		applyAntiFling()
 	elseif key == "FullBright" or key == "NightMode" then
 		applyLighting()
 	end
-	refreshToggleButtons()
+	applyThemeAndTransparency()
 	persistState()
 end
 
@@ -1456,111 +1851,15 @@ local function applyPanelLayout()
 	end
 end
 
-local function rebuildEmoteWidgets()
-	for _, btn in pairs(EmoteFloatingButtons) do
-		if btn and btn.Parent then
-			btn:Destroy()
-		end
-	end
-	table.clear(EmoteFloatingButtons)
-	for _, row in pairs(EmoteListRows) do
-		if row and row.Parent then
-			row:Destroy()
-		end
-	end
-	table.clear(EmoteListRows)
-
-	if not ScreenGuiRef or not EmoteListFrame then
-		return
-	end
-
-	for idx, entry in ipairs(State.Emotes) do
-		local key = tostring(idx) .. "_" .. tostring(entry.id)
-
-		local fBtn = Instance.new("TextButton")
-		fBtn.Name = "EmoteBtn_" .. key
-		fBtn.Size = UDim2.fromOffset(64, 34)
-		fBtn.Position = UDim2.new(entry.pos[1], entry.pos[2], entry.pos[3], entry.pos[4])
-		fBtn.BackgroundColor3 = COLOR_EMOTE_BG
-		fBtn.BackgroundTransparency = 0.16
-		fBtn.BorderSizePixel = 0
-		fBtn.Text = entry.name
-		fBtn.TextTruncate = Enum.TextTruncate.AtEnd
-		fBtn.Font = Enum.Font.GothamBold
-		fBtn.TextSize = 10
-		fBtn.TextColor3 = COLOR_TEXT
-		fBtn.Active = true
-		fBtn.AutoButtonColor = false
-		fBtn.ZIndex = 22
-		fBtn.Parent = ScreenGuiRef
-		addCorner(fBtn, 8)
-		addStroke(fBtn, 1, 0.25, COLOR_BORDER)
-		EmoteFloatingButtons[key] = fBtn
-
-		attachDrag("Emote_" .. key, fBtn, fBtn, {
-			threshold = 5,
-			onRelease = function(dragState)
-				if dragState.moved then
-					local p = fBtn.Position
-					entry.pos = { p.X.Scale, p.X.Offset, p.Y.Scale, p.Y.Offset }
-					persistState()
-				else
-					playEmoteById(entry.id)
-				end
-			end,
-		})
-
-		local row = Instance.new("Frame")
-		row.Size = UDim2.new(1, -6, 0, 32)
-		row.BackgroundColor3 = COLOR_ROW
-		row.BorderSizePixel = 0
-		row.LayoutOrder = idx
-		row.Parent = EmoteListFrame
-		addCorner(row, 5)
-		addStroke(row, 1, 0.72, COLOR_BORDER)
-		EmoteListRows[key] = row
-
-		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, -74, 1, 0)
-		lbl.Position = UDim2.fromOffset(8, 0)
-		lbl.BackgroundTransparency = 1
-		lbl.Text = entry.name .. " (" .. entry.id .. ")"
-		lbl.TextTruncate = Enum.TextTruncate.AtEnd
-		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = 11
-		lbl.TextColor3 = COLOR_TEXT
-		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.Parent = row
-
-		local remBtn = Instance.new("TextButton")
-		remBtn.Size = UDim2.fromOffset(60, 22)
-		remBtn.Position = UDim2.new(1, -66, 0.5, -11)
-		remBtn.BackgroundColor3 = Color3.fromRGB(72, 18, 22)
-		remBtn.BorderSizePixel = 0
-		remBtn.Text = "Remove"
-		remBtn.Font = Enum.Font.GothamBold
-		remBtn.TextSize = 10
-		remBtn.TextColor3 = COLOR_TEXT
-		remBtn.Parent = row
-		addCorner(remBtn, 4)
-
-		trackConn(remBtn.MouseButton1Click:Connect(function()
-			table.remove(State.Emotes, idx)
-			persistState()
-			rebuildEmoteWidgets()
-		end))
-	end
-end
-
 local function makeSliderWithBox(parent, labelText, minVal, maxVal, initialVal, order, onChanged)
 	local row = Instance.new("Frame")
 	row.Size = UDim2.new(1, -6, 0, 56)
-	row.BackgroundColor3 = COLOR_ROW
 	row.BorderSizePixel = 0
 	row.LayoutOrder = order
 	row.Parent = parent
 	addCorner(row, 5)
-	addStroke(row, 1, 0.72, COLOR_BORDER)
+	table.insert(SkinnedRows, row)
+	table.insert(SkinnedBorders, addStroke(row, 1.5, 0, COLOR_BLACK))
 
 	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.new(1, -92, 0, 20)
@@ -1568,38 +1867,37 @@ local function makeSliderWithBox(parent, labelText, minVal, maxVal, initialVal, 
 	lbl.BackgroundTransparency = 1
 	lbl.Font = Enum.Font.GothamBold
 	lbl.TextSize = 11
-	lbl.TextColor3 = COLOR_TEXT
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
 	lbl.Text = labelText
 	lbl.Parent = row
+	table.insert(SkinnedText, lbl)
 
 	local box = Instance.new("TextBox")
 	box.Size = UDim2.fromOffset(74, 22)
 	box.Position = UDim2.new(1, -82, 0, 4)
-	box.BackgroundColor3 = COLOR_BG
 	box.BorderSizePixel = 0
 	box.ClearTextOnFocus = false
 	box.Font = Enum.Font.GothamBold
 	box.TextSize = 11
-	box.TextColor3 = COLOR_TEXT
 	box.Text = tostring(initialVal)
 	box.Parent = row
 	addCorner(box, 4)
-	addStroke(box, 1, 0.5, COLOR_BORDER)
+	table.insert(SkinnedInputs, box)
+	table.insert(SkinnedBorders, addStroke(box, 1.25, 0, COLOR_BLACK))
 
 	local track = Instance.new("Frame")
 	track.Size = UDim2.new(1, -20, 0, 8)
 	track.Position = UDim2.fromOffset(10, 36)
-	track.BackgroundColor3 = COLOR_BG
+	track.BackgroundColor3 = COLOR_BLACK
 	track.BorderSizePixel = 0
 	track.Parent = row
 	addCorner(track, 4)
-	addStroke(track, 1, 0.5, COLOR_BORDER)
+	table.insert(SkinnedBorders, addStroke(track, 1.25, 0, COLOR_BLACK))
 
 	local fill = Instance.new("Frame")
 	local initNorm = math.clamp((initialVal - minVal) / math.max(maxVal - minVal, 1e-6), 0, 1)
 	fill.Size = UDim2.new(initNorm, 0, 1, 0)
-	fill.BackgroundColor3 = COLOR_ON
+	fill.BackgroundColor3 = COLOR_WHITE
 	fill.BorderSizePixel = 0
 	fill.Parent = track
 	addCorner(fill, 4)
@@ -1659,14 +1957,28 @@ local function buildUi()
 	table.clear(TabPages)
 	table.clear(TabButtons)
 	table.clear(ActiveDrags)
+	table.clear(SkinnedPanels)
+	table.clear(SkinnedRows)
+	table.clear(SkinnedControls)
+	table.clear(SkinnedInputs)
+	table.clear(SkinnedBorders)
+	table.clear(SkinnedText)
+	table.clear(SkinnedMuted)
 	WallHopModeBtnRef = nil
 	ToggleKeyBtnRef = nil
+	ThemeDropdownBtnRef = nil
+	ThemeDropdownListRef = nil
+	PlayerDropdownBtnRef = nil
+	PlayerDropdownListRef = nil
+	TargetBoxRef = nil
+	StatusLabelRef = nil
 	WalkSpeedUI = nil
 	JumpHeightUI = nil
 	TransparencyUI = nil
-	EmoteListFrame = nil
 	FloatingWallHopBtn = nil
 	FloatingWallHopStroke = nil
+	FloatingGhostBtn = nil
+	FloatingGhostStroke = nil
 	FloatingWatcherBtn = nil
 	WatcherEyeRuntime = nil
 
@@ -1707,23 +2019,24 @@ local function buildUi()
 		end,
 	})
 
+	-- Boxy white / semi-transparent white Wall Hop button
 	local wallBtn = Instance.new("TextButton")
 	wallBtn.Name = "WallHopFloatingBtn"
-	wallBtn.Size = UDim2.fromOffset(58, 44)
+	wallBtn.Size = UDim2.fromOffset(54, 54)
 	wallBtn.Position = UDim2.new(State.WallHopBtnPos[1], State.WallHopBtnPos[2], State.WallHopBtnPos[3], State.WallHopBtnPos[4])
 	wallBtn.BackgroundColor3 = COLOR_WHITE
-	wallBtn.BackgroundTransparency = 0.22
+	wallBtn.BackgroundTransparency = 0.35
 	wallBtn.BorderSizePixel = 0
 	wallBtn.Text = "WH\n" .. State.WallHopMode
 	wallBtn.Font = Enum.Font.GothamBlack
 	wallBtn.TextSize = 10
-	wallBtn.TextColor3 = COLOR_ON_TEXT
+	wallBtn.TextColor3 = COLOR_BLACK
 	wallBtn.Active = true
 	wallBtn.AutoButtonColor = false
 	wallBtn.ZIndex = 20
 	wallBtn.Parent = gui
-	addCorner(wallBtn, 9)
-	FloatingWallHopStroke = addStroke(wallBtn, 1.2, 0.1, COLOR_BG)
+	addCorner(wallBtn, 8)
+	FloatingWallHopStroke = addStroke(wallBtn, 1.5, 0.05, COLOR_BLACK)
 	FloatingWallHopBtn = wallBtn
 
 	local wallWasOnAtPress = false
@@ -1751,27 +2064,60 @@ local function buildUi()
 		end,
 	})
 
+	-- Boxy white / semi-transparent white Ghost button (5s auto-off)
+	local ghostBtn = Instance.new("TextButton")
+	ghostBtn.Name = "GhostFloatingBtn"
+	ghostBtn.Size = UDim2.fromOffset(54, 54)
+	ghostBtn.Position = UDim2.new(State.GhostBtnPos[1], State.GhostBtnPos[2], State.GhostBtnPos[3], State.GhostBtnPos[4])
+	ghostBtn.BackgroundColor3 = COLOR_WHITE
+	ghostBtn.BackgroundTransparency = 0.35
+	ghostBtn.BorderSizePixel = 0
+	ghostBtn.Text = "GHOST"
+	ghostBtn.Font = Enum.Font.GothamBlack
+	ghostBtn.TextSize = 10
+	ghostBtn.TextColor3 = COLOR_BLACK
+	ghostBtn.Active = true
+	ghostBtn.AutoButtonColor = false
+	ghostBtn.ZIndex = 20
+	ghostBtn.Parent = gui
+	addCorner(ghostBtn, 8)
+	FloatingGhostStroke = addStroke(ghostBtn, 1.5, 0.05, COLOR_BLACK)
+	FloatingGhostBtn = ghostBtn
+
+	attachDrag("GhostBox", ghostBtn, ghostBtn, {
+		threshold = 5,
+		onRelease = function(dragState)
+			if dragState.moved then
+				local p = ghostBtn.Position
+				State.GhostBtnPos = { p.X.Scale, p.X.Offset, p.Y.Scale, p.Y.Offset }
+				persistState()
+			else
+				setGhostAbility(true)
+			end
+		end,
+	})
+
 	local panel = Instance.new("Frame")
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Size = UDim2.fromOffset(PANEL_WIDTH, PANEL_HEIGHT)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.BackgroundColor3 = COLOR_PANEL
 	panel.BorderSizePixel = 0
 	panel.Active = true
 	panel.Parent = gui
 	addCorner(panel, 8)
-	addStroke(panel, 1.25, 0.18, COLOR_BORDER)
+	table.insert(SkinnedPanels, panel)
+	table.insert(SkinnedBorders, addStroke(panel, 2, 0, COLOR_BLACK))
 	panelRef = panel
 
 	local header = Instance.new("Frame")
 	header.Size = UDim2.new(1, -16, 0, HEADER_HEIGHT)
 	header.Position = UDim2.fromOffset(8, 8)
-	header.BackgroundColor3 = COLOR_BG
 	header.BorderSizePixel = 0
 	header.Active = true
 	header.Parent = panel
 	addCorner(header, 6)
-	addStroke(header, 1, 0.45, COLOR_BORDER)
+	table.insert(SkinnedPanels, header)
+	table.insert(SkinnedBorders, addStroke(header, 1.5, 0, COLOR_BLACK))
 	headerRef = header
 
 	local title = Instance.new("TextLabel")
@@ -1781,34 +2127,36 @@ local function buildUi()
 	title.Text = "THE WATCHER"
 	title.Font = Enum.Font.GothamBlack
 	title.TextSize = 13
-	title.TextColor3 = COLOR_TEXT
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.Parent = header
+	table.insert(SkinnedText, title)
 
 	local minBtn = Instance.new("TextButton")
 	minBtn.Size = UDim2.fromOffset(26, 26)
 	minBtn.Position = UDim2.new(1, -64, 0.5, -13)
-	minBtn.BackgroundColor3 = COLOR_OFF
 	minBtn.BorderSizePixel = 0
 	minBtn.Text = "-"
 	minBtn.Font = Enum.Font.GothamBlack
 	minBtn.TextSize = 15
-	minBtn.TextColor3 = COLOR_TEXT
 	minBtn.Parent = header
 	addCorner(minBtn, 4)
+	table.insert(SkinnedControls, minBtn)
+	table.insert(SkinnedText, minBtn)
+	table.insert(SkinnedBorders, addStroke(minBtn, 1.25, 0, COLOR_BLACK))
 	minBtnRef = minBtn
 
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.Size = UDim2.fromOffset(26, 26)
 	closeBtn.Position = UDim2.new(1, -34, 0.5, -13)
-	closeBtn.BackgroundColor3 = COLOR_OFF
 	closeBtn.BorderSizePixel = 0
 	closeBtn.Text = "X"
 	closeBtn.Font = Enum.Font.GothamBlack
 	closeBtn.TextSize = 12
-	closeBtn.TextColor3 = COLOR_TEXT
 	closeBtn.Parent = header
 	addCorner(closeBtn, 4)
+	table.insert(SkinnedControls, closeBtn)
+	table.insert(SkinnedText, closeBtn)
+	table.insert(SkinnedBorders, addStroke(closeBtn, 1.25, 0, COLOR_BLACK))
 	closeBtnRef = closeBtn
 
 	trackConn(minBtn.MouseButton1Click:Connect(function()
@@ -1831,18 +2179,18 @@ local function buildUi()
 
 	local tabLayout = Instance.new("UIListLayout")
 	tabLayout.FillDirection = Enum.FillDirection.Horizontal
-	tabLayout.Padding = UDim.new(0, 6)
+	tabLayout.Padding = UDim.new(0, 4)
 	tabLayout.Parent = tabBar
 
 	local function makeTabPage(name)
 		local page = Instance.new("ScrollingFrame")
 		page.Name = name .. "Page"
-		page.Size = UDim2.new(1, -16, 1, -98)
+		page.Size = UDim2.new(1, -16, 1, -124)
 		page.Position = UDim2.fromOffset(8, 92)
 		page.BackgroundTransparency = 1
 		page.BorderSizePixel = 0
 		page.ScrollBarThickness = 5
-		page.ScrollBarImageColor3 = COLOR_BORDER
+		page.ScrollBarImageColor3 = COLOR_BLACK
 		page.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		page.CanvasSize = UDim2.fromOffset(0, 0)
 		page.ClipsDescendants = true
@@ -1863,19 +2211,17 @@ local function buildUi()
 		return page
 	end
 
-	for i, tabName in ipairs({ "ESP", "Character", "Settings" }) do
+	for i, tabName in ipairs({ "ESP", "Character", "Teleports", "Settings" }) do
 		local btn = Instance.new("TextButton")
-		btn.Size = UDim2.new(1 / 3, -4, 1, 0)
+		btn.Size = UDim2.new(0.25, -3, 1, 0)
 		btn.LayoutOrder = i
-		btn.BackgroundColor3 = COLOR_OFF
 		btn.BorderSizePixel = 0
 		btn.Text = tabName
 		btn.Font = Enum.Font.GothamBlack
-		btn.TextSize = 11
-		btn.TextColor3 = COLOR_TEXT
+		btn.TextSize = 10
 		btn.Parent = tabBar
 		addCorner(btn, 5)
-		addStroke(btn, 1, 0.5, COLOR_BORDER)
+		table.insert(SkinnedBorders, addStroke(btn, 1.5, 0, COLOR_BLACK))
 		TabButtons[tabName] = btn
 		makeTabPage(tabName)
 		trackConn(btn.MouseButton1Click:Connect(function()
@@ -1883,15 +2229,27 @@ local function buildUi()
 		end))
 	end
 
+	local statusBar = Instance.new("TextLabel")
+	statusBar.Size = UDim2.new(1, -16, 0, 22)
+	statusBar.Position = UDim2.fromOffset(8, 1, -28)
+	statusBar.BackgroundTransparency = 1
+	statusBar.Font = Enum.Font.GothamBold
+	statusBar.TextSize = 10
+	statusBar.TextXAlignment = Enum.TextXAlignment.Left
+	statusBar.Text = "Ready"
+	statusBar.Parent = panel
+	table.insert(SkinnedMuted, statusBar)
+	StatusLabelRef = statusBar
+
 	local function addToggleRow(parent, labelText, key, accentColor, order)
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, 34)
-		row.BackgroundColor3 = COLOR_ROW
 		row.BorderSizePixel = 0
 		row.LayoutOrder = order
 		row.Parent = parent
 		addCorner(row, 5)
-		addStroke(row, 1, 0.72, COLOR_BORDER)
+		table.insert(SkinnedRows, row)
+		table.insert(SkinnedBorders, addStroke(row, 1.5, 0, COLOR_BLACK))
 
 		local pip = Instance.new("Frame")
 		pip.Size = UDim2.fromOffset(6, 16)
@@ -1908,21 +2266,20 @@ local function buildUi()
 		lbl.Text = labelText
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 12
-		lbl.TextColor3 = COLOR_TEXT
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Parent = row
+		table.insert(SkinnedText, lbl)
 
 		local btn = Instance.new("TextButton")
 		btn.Size = UDim2.fromOffset(66, 24)
 		btn.Position = UDim2.new(1, -74, 0.5, -12)
-		btn.BackgroundColor3 = COLOR_OFF
 		btn.BorderSizePixel = 0
 		btn.Text = "OFF"
 		btn.Font = Enum.Font.GothamBlack
 		btn.TextSize = 11
-		btn.TextColor3 = COLOR_TEXT
 		btn.Parent = row
 		addCorner(btn, 4)
+		table.insert(SkinnedBorders, addStroke(btn, 1.25, 0, COLOR_BLACK))
 
 		ToggleButtons[key] = btn
 		trackConn(btn.MouseButton1Click:Connect(function()
@@ -1930,29 +2287,30 @@ local function buildUi()
 		end))
 	end
 
+	-- TAB 1: ESP
 	local espPage = TabPages.ESP
 	addToggleRow(espPage, "Murderer", "Murderer", ROLE_COLORS.Murderer, 1)
 	addToggleRow(espPage, "Sheriff", "Sheriff", ROLE_COLORS.Sheriff, 2)
 	addToggleRow(espPage, "Innocent", "Innocent", ROLE_COLORS.Innocent, 3)
 	addToggleRow(espPage, "Dead", "Dead", ROLE_COLORS.Dead, 4)
 	addToggleRow(espPage, "Ghost ESP", "GhostEsp", ROLE_COLORS.Murderer, 5)
-	addToggleRow(espPage, "Chams", "Chams", COLOR_BORDER, 6)
-	addToggleRow(espPage, "Outlines", "Outlines", COLOR_BORDER, 7)
-	addToggleRow(espPage, "Names", "Names", COLOR_BORDER, 8)
-	addToggleRow(espPage, "Lines", "Lines", COLOR_BORDER, 9)
-	addToggleRow(espPage, "Box", "Box", COLOR_BORDER, 10)
+	addToggleRow(espPage, "Chams", "Chams", COLOR_WHITE, 6)
+	addToggleRow(espPage, "Outlines", "Outlines", COLOR_WHITE, 7)
+	addToggleRow(espPage, "Names", "Names", COLOR_WHITE, 8)
+	addToggleRow(espPage, "Lines", "Lines", COLOR_WHITE, 9)
+	addToggleRow(espPage, "Box", "Box", COLOR_WHITE, 10)
 	addToggleRow(espPage, "GUN", "Gun", GUN_COLOR, 11)
 	addToggleRow(espPage, "Coin (Farthest)", "Coin", COIN_COLOR, 12)
 
 	do
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, 34)
-		row.BackgroundColor3 = COLOR_ROW
 		row.BorderSizePixel = 0
 		row.LayoutOrder = 13
 		row.Parent = espPage
 		addCorner(row, 5)
-		addStroke(row, 1, 0.72, COLOR_BORDER)
+		table.insert(SkinnedRows, row)
+		table.insert(SkinnedBorders, addStroke(row, 1.5, 0, COLOR_BLACK))
 
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.new(0.58, -10, 1, 0)
@@ -1961,23 +2319,22 @@ local function buildUi()
 		lbl.Text = "Max Coins"
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 12
-		lbl.TextColor3 = COLOR_MUTED
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Parent = row
+		table.insert(SkinnedMuted, lbl)
 
 		local box = Instance.new("TextBox")
 		box.Size = UDim2.fromOffset(88, 24)
 		box.Position = UDim2.new(1, -96, 0.5, -12)
-		box.BackgroundColor3 = COLOR_BG
 		box.BorderSizePixel = 0
 		box.ClearTextOnFocus = false
 		box.Text = tostring(State.CoinMaxCount)
 		box.Font = Enum.Font.GothamBold
 		box.TextSize = 12
-		box.TextColor3 = COLOR_TEXT
 		box.Parent = row
 		addCorner(box, 4)
-		addStroke(box, 1, 0.55, COLOR_BORDER)
+		table.insert(SkinnedInputs, box)
+		table.insert(SkinnedBorders, addStroke(box, 1.25, 0, COLOR_BLACK))
 
 		trackConn(box.FocusLost:Connect(function()
 			local n = tonumber(box.Text)
@@ -1991,18 +2348,19 @@ local function buildUi()
 
 	addToggleRow(espPage, "Dead Chat", "DeadChat", DEAD_CHAT_COLOR, 14)
 
+	-- TAB 2: CHARACTER
 	local charPage = TabPages.Character
 	addToggleRow(charPage, "Wall Hop", "WallHop", COLOR_WALLHOP_ACCENT, 1)
 
 	do
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, 34)
-		row.BackgroundColor3 = COLOR_ROW
 		row.BorderSizePixel = 0
 		row.LayoutOrder = 2
 		row.Parent = charPage
 		addCorner(row, 5)
-		addStroke(row, 1, 0.72, COLOR_BORDER)
+		table.insert(SkinnedRows, row)
+		table.insert(SkinnedBorders, addStroke(row, 1.5, 0, COLOR_BLACK))
 
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.new(1, -96, 1, 0)
@@ -2011,139 +2369,253 @@ local function buildUi()
 		lbl.Text = "Wall Hop Mode"
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 12
-		lbl.TextColor3 = COLOR_TEXT
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Parent = row
+		table.insert(SkinnedText, lbl)
 
 		local modeBtn = Instance.new("TextButton")
 		modeBtn.Size = UDim2.fromOffset(66, 24)
 		modeBtn.Position = UDim2.new(1, -74, 0.5, -12)
-		modeBtn.BackgroundColor3 = COLOR_OFF
 		modeBtn.BorderSizePixel = 0
 		modeBtn.Text = State.WallHopMode
 		modeBtn.Font = Enum.Font.GothamBlack
 		modeBtn.TextSize = 11
-		modeBtn.TextColor3 = COLOR_TEXT
 		modeBtn.Parent = row
 		addCorner(modeBtn, 4)
+		table.insert(SkinnedBorders, addStroke(modeBtn, 1.25, 0, COLOR_BLACK))
 		WallHopModeBtnRef = modeBtn
 
 		trackConn(modeBtn.MouseButton1Click:Connect(function()
 			State.WallHopMode = (State.WallHopMode == "V1") and "V2" or "V1"
-			refreshToggleButtons()
+			applyThemeAndTransparency()
 			persistState()
 		end))
 	end
 
-	addToggleRow(charPage, "WalkSpeed", "WalkSpeedEnabled", COLOR_BORDER, 3)
-	WalkSpeedUI = makeSliderWithBox(charPage, "WalkSpeed", WALK_SPEED_MIN, WALK_SPEED_MAX, State.WalkSpeed, 4, function(val)
+	do
+		local row = Instance.new("Frame")
+		row.Size = UDim2.new(1, -6, 0, 34)
+		row.BorderSizePixel = 0
+		row.LayoutOrder = 3
+		row.Parent = charPage
+		addCorner(row, 5)
+		table.insert(SkinnedRows, row)
+		table.insert(SkinnedBorders, addStroke(row, 1.5, 0, COLOR_BLACK))
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, -96, 1, 0)
+		lbl.Position = UDim2.fromOffset(10, 0)
+		lbl.BackgroundTransparency = 1
+		lbl.Text = "Ghost (5s)"
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 12
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.Parent = row
+		table.insert(SkinnedText, lbl)
+
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.fromOffset(66, 24)
+		btn.Position = UDim2.new(1, -74, 0.5, -12)
+		btn.BorderSizePixel = 0
+		btn.Text = "Use"
+		btn.Font = Enum.Font.GothamBlack
+		btn.TextSize = 11
+		btn.Parent = row
+		addCorner(btn, 4)
+		table.insert(SkinnedControls, btn)
+		table.insert(SkinnedText, btn)
+		table.insert(SkinnedBorders, addStroke(btn, 1.25, 0, COLOR_BLACK))
+		trackConn(btn.MouseButton1Click:Connect(function()
+			setGhostAbility(true)
+		end))
+	end
+
+	addToggleRow(charPage, "Anti-Fling", "AntiFling", COLOR_WHITE, 4)
+	addToggleRow(charPage, "WalkSpeed", "WalkSpeedEnabled", COLOR_WHITE, 5)
+	WalkSpeedUI = makeSliderWithBox(charPage, "WalkSpeed", WALK_SPEED_MIN, WALK_SPEED_MAX, State.WalkSpeed, 6, function(val)
 		State.WalkSpeed = val
 		syncCharacterStats(false)
 		persistState()
 	end)
 
-	addToggleRow(charPage, "Jump Height", "JumpHeightEnabled", COLOR_BORDER, 5)
-	JumpHeightUI = makeSliderWithBox(charPage, "Jump Height", JUMP_HEIGHT_MIN, JUMP_HEIGHT_MAX, State.JumpHeight, 6, function(val)
+	addToggleRow(charPage, "Jump Height", "JumpHeightEnabled", COLOR_WHITE, 7)
+	JumpHeightUI = makeSliderWithBox(charPage, "Jump Height", JUMP_HEIGHT_MIN, JUMP_HEIGHT_MAX, State.JumpHeight, 8, function(val)
 		State.JumpHeight = val
 		syncCharacterStats(false)
 		persistState()
 	end)
 
 	do
-		local emoteBoxRow = Instance.new("Frame")
-		emoteBoxRow.Size = UDim2.new(1, -6, 0, 72)
-		emoteBoxRow.BackgroundColor3 = COLOR_ROW
-		emoteBoxRow.BorderSizePixel = 0
-		emoteBoxRow.LayoutOrder = 7
-		emoteBoxRow.Parent = charPage
-		addCorner(emoteBoxRow, 5)
-		addStroke(emoteBoxRow, 1, 0.72, COLOR_BORDER)
+		local flingCard = Instance.new("Frame")
+		flingCard.Size = UDim2.new(1, -6, 0, 108)
+		flingCard.BorderSizePixel = 0
+		flingCard.LayoutOrder = 9
+		flingCard.Parent = charPage
+		addCorner(flingCard, 5)
+		table.insert(SkinnedRows, flingCard)
+		table.insert(SkinnedBorders, addStroke(flingCard, 1.5, 0, COLOR_BLACK))
 
-		local idInput = Instance.new("TextBox")
-		idInput.Size = UDim2.new(1, -16, 0, 26)
-		idInput.Position = UDim2.fromOffset(8, 8)
-		idInput.BackgroundColor3 = COLOR_BG
-		idInput.BorderSizePixel = 0
-		idInput.ClearTextOnFocus = false
-		idInput.PlaceholderText = "Emote Animation ID..."
-		idInput.Text = ""
-		idInput.Font = Enum.Font.GothamBold
-		idInput.TextSize = 11
-		idInput.TextColor3 = COLOR_TEXT
-		idInput.Parent = emoteBoxRow
-		addCorner(idInput, 4)
-		addStroke(idInput, 1, 0.5, COLOR_BORDER)
+		local box = Instance.new("TextBox")
+		box.Size = UDim2.new(1, -16, 0, 26)
+		box.Position = UDim2.fromOffset(8, 8)
+		box.BorderSizePixel = 0
+		box.ClearTextOnFocus = false
+		box.PlaceholderText = "Target username..."
+		box.Text = State.TargetPlayerName
+		box.Font = Enum.Font.GothamBold
+		box.TextSize = 11
+		box.Parent = flingCard
+		addCorner(box, 4)
+		table.insert(SkinnedInputs, box)
+		table.insert(SkinnedBorders, addStroke(box, 1.25, 0, COLOR_BLACK))
+		TargetBoxRef = box
 
-		local useBtn = Instance.new("TextButton")
-		useBtn.Size = UDim2.new(0.5, -12, 0, 24)
-		useBtn.Position = UDim2.fromOffset(8, 40)
-		useBtn.BackgroundColor3 = COLOR_OFF
-		useBtn.BorderSizePixel = 0
-		useBtn.Text = "Use"
-		useBtn.Font = Enum.Font.GothamBlack
-		useBtn.TextSize = 11
-		useBtn.TextColor3 = COLOR_TEXT
-		useBtn.Parent = emoteBoxRow
-		addCorner(useBtn, 4)
-		addStroke(useBtn, 1, 0.5, COLOR_BORDER)
-
-		local addBtn = Instance.new("TextButton")
-		addBtn.Size = UDim2.new(0.5, -12, 0, 24)
-		addBtn.Position = UDim2.new(0.5, 4, 0, 40)
-		addBtn.BackgroundColor3 = COLOR_ON
-		addBtn.BorderSizePixel = 0
-		addBtn.Text = "Add"
-		addBtn.Font = Enum.Font.GothamBlack
-		addBtn.TextSize = 11
-		addBtn.TextColor3 = COLOR_ON_TEXT
-		addBtn.Parent = emoteBoxRow
-		addCorner(addBtn, 4)
-
-		trackConn(useBtn.MouseButton1Click:Connect(function()
-			playEmoteById(idInput.Text)
-		end))
-
-		trackConn(addBtn.MouseButton1Click:Connect(function()
-			local clean = tostring(idInput.Text or ""):match("%d+")
-			if not clean then
-				return
-			end
-			local emoteName = resolveEmoteName(clean)
-			local slotIdx = #State.Emotes + 1
-			table.insert(State.Emotes, {
-				id = clean,
-				name = emoteName,
-				pos = { 0.72, 0, 0.35 + ((slotIdx - 1) * 0.07) % 0.45, 0 },
-			})
-			idInput.Text = ""
+		trackConn(box.FocusLost:Connect(function()
+			State.TargetPlayerName = box.Text
 			persistState()
-			rebuildEmoteWidgets()
 		end))
 
-		local listHolder = Instance.new("Frame")
-		listHolder.Size = UDim2.new(1, -6, 0, 0)
-		listHolder.AutomaticSize = Enum.AutomaticSize.Y
-		listHolder.BackgroundTransparency = 1
-		listHolder.LayoutOrder = 8
-		listHolder.Parent = charPage
-		EmoteListFrame = listHolder
+		local ddBtn = Instance.new("TextButton")
+		ddBtn.Size = UDim2.new(1, -16, 0, 26)
+		ddBtn.Position = UDim2.fromOffset(8, 40)
+		ddBtn.BorderSizePixel = 0
+		ddBtn.Text = (State.TargetPlayerName ~= "" and State.TargetPlayerName) or "Select Player (60s)"
+		ddBtn.Font = Enum.Font.GothamBold
+		ddBtn.TextSize = 11
+		ddBtn.Parent = flingCard
+		addCorner(ddBtn, 4)
+		table.insert(SkinnedControls, ddBtn)
+		table.insert(SkinnedText, ddBtn)
+		table.insert(SkinnedBorders, addStroke(ddBtn, 1.25, 0, COLOR_BLACK))
+		PlayerDropdownBtnRef = ddBtn
 
-		local eLayout = Instance.new("UIListLayout")
-		eLayout.Padding = UDim.new(0, 4)
-		eLayout.SortOrder = Enum.SortOrder.LayoutOrder
-		eLayout.Parent = listHolder
+		local flingBtn = Instance.new("TextButton")
+		flingBtn.Size = UDim2.new(1, -16, 0, 26)
+		flingBtn.Position = UDim2.fromOffset(8, 72)
+		flingBtn.BackgroundColor3 = COLOR_WALLHOP_ACCENT
+		flingBtn.BorderSizePixel = 0
+		flingBtn.Text = "Fling"
+		flingBtn.Font = Enum.Font.GothamBlack
+		flingBtn.TextSize = 11
+		flingBtn.TextColor3 = COLOR_WHITE
+		flingBtn.Parent = flingCard
+		addCorner(flingBtn, 4)
+		addStroke(flingBtn, 1.25, 0, COLOR_BLACK)
+
+		local ddList = Instance.new("ScrollingFrame")
+		ddList.Size = UDim2.new(1, -16, 0, 96)
+		ddList.Position = UDim2.fromOffset(8, 102)
+		ddList.BackgroundColor3 = COLOR_BLACK
+		ddList.BorderSizePixel = 0
+		ddList.ScrollBarThickness = 4
+		ddList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		ddList.CanvasSize = UDim2.fromOffset(0, 0)
+		ddList.Visible = false
+		ddList.ZIndex = 30
+		ddList.Parent = charPage
+		addCorner(ddList, 4)
+		addStroke(ddList, 1.5, 0, COLOR_BLACK)
+		PlayerDropdownListRef = ddList
+
+		local pLayout = Instance.new("UIListLayout")
+		pLayout.Padding = UDim.new(0, 3)
+		pLayout.Parent = ddList
+
+		trackConn(ddBtn.MouseButton1Click:Connect(function()
+			refreshPlayerDropdownList()
+			ddList.Visible = not ddList.Visible
+		end))
+		trackConn(flingBtn.MouseButton1Click:Connect(function()
+			State.TargetPlayerName = box.Text
+			persistState()
+			flingTargetPlayer()
+		end))
 	end
 
+	-- TAB 3: TELEPORTS (Murderer, Sheriff, Map, Lobby, Player)
+	local tpPage = TabPages.Teleports
+	local function addTpButton(labelText, order, handler)
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.new(1, -6, 0, 38)
+		btn.LayoutOrder = order
+		btn.BorderSizePixel = 0
+		btn.Text = labelText
+		btn.Font = Enum.Font.GothamBlack
+		btn.TextSize = 12
+		btn.Parent = tpPage
+		addCorner(btn, 5)
+		table.insert(SkinnedControls, btn)
+		table.insert(SkinnedText, btn)
+		table.insert(SkinnedBorders, addStroke(btn, 1.5, 0, COLOR_BLACK))
+		trackConn(btn.MouseButton1Click:Connect(handler))
+	end
+
+	addTpButton("TP to Murderer", 1, function()
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer and not isPlayerDead(plr) and getPlayerRole(plr) == "Murderer" then
+				local r = getCharacterRoot(plr)
+				if r and teleportToCFrame(r.CFrame + Vector3.new(0, 3, 0)) then
+					setStatus("TP -> Murderer (" .. plr.DisplayName .. ")")
+					return
+				end
+			end
+		end
+		setStatus("TP: no Murderer found")
+	end)
+
+	addTpButton("TP to Sheriff", 2, function()
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer and not isPlayerDead(plr) and getPlayerRole(plr) == "Sheriff" then
+				local r = getCharacterRoot(plr)
+				if r and teleportToCFrame(r.CFrame + Vector3.new(0, 3, 0)) then
+					setStatus("TP -> Sheriff (" .. plr.DisplayName .. ")")
+					return
+				end
+			end
+		end
+		setStatus("TP: no Sheriff found")
+	end)
+
+	addTpButton("TP to Map", 3, function()
+		local cf = findMapAnchor()
+		if cf and teleportToCFrame(cf) then
+			setStatus("TP -> Map")
+		else
+			setStatus("TP: map not found")
+		end
+	end)
+
+	addTpButton("TP to Lobby", 4, function()
+		local cf = findLobbyAnchor()
+		if cf and teleportToCFrame(cf) then
+			setStatus("TP -> Lobby")
+		else
+			setStatus("TP: lobby not found")
+		end
+	end)
+
+	addTpButton("TP to Player", 5, function()
+		local query = (TargetBoxRef and TargetBoxRef.Text) or State.TargetPlayerName
+		local target = findTargetPlayer(query)
+		local r = target and getCharacterRoot(target)
+		if r and teleportToCFrame(r.CFrame + Vector3.new(0, 3, 0)) then
+			setStatus("TP -> " .. target.DisplayName)
+		else
+			setStatus("TP: player not found")
+		end
+	end)
+
+	-- TAB 4: SETTINGS
 	local setPage = TabPages.Settings
 	do
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, 34)
-		row.BackgroundColor3 = COLOR_ROW
 		row.BorderSizePixel = 0
 		row.LayoutOrder = 1
 		row.Parent = setPage
 		addCorner(row, 5)
-		addStroke(row, 1, 0.72, COLOR_BORDER)
+		table.insert(SkinnedRows, row)
+		table.insert(SkinnedBorders, addStroke(row, 1.5, 0, COLOR_BLACK))
 
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.new(1, -110, 1, 0)
@@ -2152,68 +2624,149 @@ local function buildUi()
 		lbl.Text = "UI Toggle Key"
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 12
-		lbl.TextColor3 = COLOR_TEXT
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Parent = row
+		table.insert(SkinnedText, lbl)
 
 		local keyBtn = Instance.new("TextButton")
 		keyBtn.Size = UDim2.fromOffset(92, 24)
 		keyBtn.Position = UDim2.new(1, -100, 0.5, -12)
-		keyBtn.BackgroundColor3 = COLOR_OFF
 		keyBtn.BorderSizePixel = 0
 		keyBtn.Text = State.UiToggleKey.Name
 		keyBtn.Font = Enum.Font.GothamBlack
 		keyBtn.TextSize = 11
-		keyBtn.TextColor3 = COLOR_TEXT
 		keyBtn.Parent = row
 		addCorner(keyBtn, 4)
-		addStroke(keyBtn, 1, 0.5, COLOR_BORDER)
+		table.insert(SkinnedControls, keyBtn)
+		table.insert(SkinnedText, keyBtn)
+		table.insert(SkinnedBorders, addStroke(keyBtn, 1.25, 0, COLOR_BLACK))
 		ToggleKeyBtnRef = keyBtn
 
 		trackConn(keyBtn.MouseButton1Click:Connect(function()
 			State.ListeningForToggleKey = true
-			refreshToggleButtons()
+			applyThemeAndTransparency()
 		end))
 	end
 
-	addToggleRow(setPage, "FullBright", "FullBright", COLOR_BORDER, 2)
-	addToggleRow(setPage, "Night Mode", "NightMode", COLOR_BORDER, 3)
+	do
+		local row = Instance.new("Frame")
+		row.Size = UDim2.new(1, -6, 0, 34)
+		row.BorderSizePixel = 0
+		row.LayoutOrder = 2
+		row.Parent = setPage
+		addCorner(row, 5)
+		table.insert(SkinnedRows, row)
+		table.insert(SkinnedBorders, addStroke(row, 1.5, 0, COLOR_BLACK))
 
-	TransparencyUI = makeSliderWithBox(setPage, "UI Transparency", 0, 0.7, State.UiTransparency, 4, function(val)
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, -126, 1, 0)
+		lbl.Position = UDim2.fromOffset(10, 0)
+		lbl.BackgroundTransparency = 1
+		lbl.Text = "Theme"
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 12
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.Parent = row
+		table.insert(SkinnedText, lbl)
+
+		local ddBtn = Instance.new("TextButton")
+		ddBtn.Size = UDim2.fromOffset(108, 24)
+		ddBtn.Position = UDim2.new(1, -116, 0.5, -12)
+		ddBtn.BorderSizePixel = 0
+		ddBtn.Text = State.Theme
+		ddBtn.Font = Enum.Font.GothamBlack
+		ddBtn.TextSize = 11
+		ddBtn.Parent = row
+		addCorner(ddBtn, 4)
+		table.insert(SkinnedControls, ddBtn)
+		table.insert(SkinnedText, ddBtn)
+		table.insert(SkinnedBorders, addStroke(ddBtn, 1.25, 0, COLOR_BLACK))
+		ThemeDropdownBtnRef = ddBtn
+
+		local list = Instance.new("ScrollingFrame")
+		list.Size = UDim2.new(1, -6, 0, 150)
+		list.LayoutOrder = 3
+		list.BackgroundColor3 = COLOR_BLACK
+		list.BorderSizePixel = 0
+		list.ScrollBarThickness = 4
+		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		list.CanvasSize = UDim2.fromOffset(0, 0)
+		list.Visible = false
+		list.Parent = setPage
+		addCorner(list, 5)
+		addStroke(list, 1.5, 0, COLOR_BLACK)
+		ThemeDropdownListRef = list
+
+		local tLayout = Instance.new("UIListLayout")
+		tLayout.Padding = UDim.new(0, 3)
+		tLayout.Parent = list
+
+		for _, themeName in ipairs(THEME_ORDER) do
+			local th = THEMES[themeName]
+			local opt = Instance.new("TextButton")
+			opt.Size = UDim2.new(1, -4, 0, 28)
+			opt.BackgroundColor3 = th.Primary
+			opt.BorderSizePixel = 0
+			opt.Text = themeName
+			opt.Font = Enum.Font.GothamBlack
+			opt.TextSize = 11
+			opt.TextColor3 = th.Text
+			opt.Parent = list
+			addCorner(opt, 4)
+			addStroke(opt, 1.5, 0, COLOR_BLACK)
+			trackConn(opt.MouseButton1Click:Connect(function()
+				State.Theme = themeName
+				list.Visible = false
+				applyThemeAndTransparency()
+				persistState()
+			end))
+		end
+
+		trackConn(ddBtn.MouseButton1Click:Connect(function()
+			list.Visible = not list.Visible
+		end))
+	end
+
+	addToggleRow(setPage, "FullBright", "FullBright", COLOR_WHITE, 4)
+	addToggleRow(setPage, "Night Mode", "NightMode", COLOR_WHITE, 5)
+
+	TransparencyUI = makeSliderWithBox(setPage, "UI Transparency", 0, 0.7, State.UiTransparency, 6, function(val)
 		State.UiTransparency = math.clamp(val, 0, 0.7)
-		applyUiTransparency()
+		applyThemeAndTransparency()
 		persistState()
 	end)
 
 	do
 		local rescanBtn = Instance.new("TextButton")
 		rescanBtn.Size = UDim2.new(1, -6, 0, 32)
-		rescanBtn.LayoutOrder = 5
-		rescanBtn.BackgroundColor3 = COLOR_ROW
+		rescanBtn.LayoutOrder = 7
 		rescanBtn.BorderSizePixel = 0
 		rescanBtn.Text = "Re-scan Map (Coins & Gun)"
 		rescanBtn.Font = Enum.Font.GothamBold
 		rescanBtn.TextSize = 11
-		rescanBtn.TextColor3 = COLOR_TEXT
 		rescanBtn.Parent = setPage
 		addCorner(rescanBtn, 5)
-		addStroke(rescanBtn, 1, 0.65, COLOR_BORDER)
+		table.insert(SkinnedRows, rescanBtn)
+		table.insert(SkinnedText, rescanBtn)
+		table.insert(SkinnedBorders, addStroke(rescanBtn, 1.5, 0, COLOR_BLACK))
 		trackConn(rescanBtn.MouseButton1Click:Connect(function()
 			scheduleWorldRescan(true)
+			refreshPlayerDropdownList()
+			setStatus("Map & players rescanned")
 		end))
 
 		local unloadBtn = Instance.new("TextButton")
 		unloadBtn.Size = UDim2.new(1, -6, 0, 32)
-		unloadBtn.LayoutOrder = 6
-		unloadBtn.BackgroundColor3 = Color3.fromRGB(68, 16, 20)
+		unloadBtn.LayoutOrder = 8
+		unloadBtn.BackgroundColor3 = COLOR_WALLHOP_ACCENT
 		unloadBtn.BorderSizePixel = 0
 		unloadBtn.Text = "Unload Script"
 		unloadBtn.Font = Enum.Font.GothamBlack
 		unloadBtn.TextSize = 11
-		unloadBtn.TextColor3 = COLOR_TEXT
+		unloadBtn.TextColor3 = COLOR_WHITE
 		unloadBtn.Parent = setPage
 		addCorner(unloadBtn, 5)
-		addStroke(unloadBtn, 1, 0.5, COLOR_WALLHOP_ACCENT)
+		addStroke(unloadBtn, 1.5, 0, COLOR_BLACK)
 		trackConn(unloadBtn.MouseButton1Click:Connect(function()
 			if type(terminateAll) == "function" then
 				terminateAll()
@@ -2221,11 +2774,10 @@ local function buildUi()
 		end))
 	end
 
+	refreshPlayerDropdownList()
 	setTab(State.ActiveTab)
-	refreshToggleButtons()
-	applyUiTransparency()
+	applyThemeAndTransparency()
 	applyPanelLayout()
-	rebuildEmoteWidgets()
 end
 
 local function healContainersIfWiped()
@@ -2258,17 +2810,17 @@ terminateAll = function()
 		return
 	end
 	State.Terminated = true
+	if ActiveFlingTask then
+		task.cancel(ActiveFlingTask)
+		ActiveFlingTask = nil
+	end
+	setGhostAbility(false)
 	setWallHopEnabled(false)
+	State.AntiFling = false
+	applyAntiFling()
 	syncCharacterStats(true)
 	applyLighting()
 	table.clear(ActiveDrags)
-	if ActiveEmoteTrack then
-		pcall(function()
-			ActiveEmoteTrack:Stop()
-			ActiveEmoteTrack:Destroy()
-		end)
-		ActiveEmoteTrack = nil
-	end
 	for _, conn in ipairs(Connections) do
 		if conn.Connected then
 			pcall(function()
@@ -2326,10 +2878,14 @@ for _, plr in ipairs(Players:GetPlayers()) do
 	hookPlayer(plr)
 end
 
-trackConn(Players.PlayerAdded:Connect(hookPlayer))
+trackConn(Players.PlayerAdded:Connect(function(plr)
+	hookPlayer(plr)
+	refreshPlayerDropdownList()
+end))
 trackConn(Players.PlayerRemoving:Connect(function(plr)
 	disconnectPlayerHooks(plr)
 	clearPlayerVisual(plr)
+	refreshPlayerDropdownList()
 end))
 
 trackConn(Workspace.ChildAdded:Connect(function(child)
@@ -2368,11 +2924,14 @@ trackConn(Workspace.DescendantRemoving:Connect(function(desc)
 end))
 
 trackConn(LocalPlayer.CharacterAdded:Connect(function()
+	GhostActive = false
+	table.clear(GhostSavedTrans)
 	healContainersIfWiped()
 	scheduleWorldRescan(false)
 	task.defer(function()
 		if not State.Terminated then
 			syncCharacterStats(false)
+			applyAntiFling()
 		end
 	end)
 end))
@@ -2384,7 +2943,7 @@ trackConn(UserInputService.InputBegan:Connect(function(input, processed)
 	if State.ListeningForToggleKey then
 		State.ListeningForToggleKey = false
 		State.UiToggleKey = input.KeyCode
-		refreshToggleButtons()
+		applyThemeAndTransparency()
 		persistState()
 		return
 	end
@@ -2400,6 +2959,7 @@ scheduleWorldRescan(true)
 local coinSortTimer = 0
 local gunFallbackTimer = 0
 local healTimer = 0
+local playerListTimer = 0
 local watcherClock = 0
 
 trackConn(RunService.RenderStepped:Connect(function(dt)
@@ -2425,12 +2985,19 @@ trackConn(RunService.RenderStepped:Connect(function(dt)
 	end
 	stepWallHopFlick(dt)
 
+	playerListTimer += dt
+	if playerListTimer >= PLAYER_LIST_REFRESH_INTERVAL then
+		playerListTimer = 0
+		refreshPlayerDropdownList()
+	end
+
 	healTimer += dt
 	if healTimer >= 0.5 then
 		healTimer = 0
 		healContainersIfWiped()
 	end
 
+	applyAntiFling()
 	syncCharacterStats(false)
 
 	local now = os.clock()
