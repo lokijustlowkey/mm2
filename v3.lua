@@ -356,6 +356,7 @@ local SkinnedMuted = {}
 local SavedPartCollisions = {}
 local GhostActive = false
 local GhostToken = 0
+local GhostCountdownTask = nil
 local GhostSavedTrans = {}
 local ActiveFlingTask = nil
 
@@ -854,45 +855,72 @@ local function setWallHopEnabled(enabled)
 	end
 end
 
--- Ghost ability: client-side invisibility for 5 seconds, auto-off
+-- Ghost ability: client-side invisibility for 5 seconds, guaranteed auto-reset
 local function restoreGhostCharacter()
 	local char = LocalPlayer.Character
+	for inst, prev in pairs(GhostSavedTrans) do
+		if inst and inst.Parent then
+			pcall(function()
+				if inst:IsA("BasePart") then
+					inst.LocalTransparencyModifier = prev.ltm or 0
+					inst.Transparency = prev.t or 0
+				elseif inst:IsA("Decal") then
+					inst.Transparency = prev.t or 0
+				end
+			end)
+		end
+	end
+	table.clear(GhostSavedTrans)
+
 	if char then
-		for inst, prev in pairs(GhostSavedTrans) do
-			if inst and inst.Parent then
+		for _, desc in ipairs(char:GetDescendants()) do
+			if desc:IsA("BasePart") and desc.Name ~= "HumanoidRootPart" then
 				pcall(function()
-					if inst:IsA("BasePart") then
-						inst.LocalTransparencyModifier = prev.ltm or 0
-						inst.Transparency = prev.t or 0
-					elseif inst:IsA("Decal") then
-						inst.Transparency = prev.t or 0
+					desc.LocalTransparencyModifier = 0
+					if desc.Transparency >= 0.95 then
+						desc.Transparency = 0
+					end
+				end)
+			elseif desc:IsA("Decal") then
+				pcall(function()
+					if desc.Transparency >= 0.95 then
+						desc.Transparency = 0
 					end
 				end)
 			end
 		end
 	end
-	table.clear(GhostSavedTrans)
 end
 
 local function setGhostAbility(enabled)
 	GhostToken += 1
 	local token = GhostToken
+
+	if GhostCountdownTask then
+		pcall(task.cancel, GhostCountdownTask)
+		GhostCountdownTask = nil
+	end
+
 	if not enabled or State.Terminated then
 		GhostActive = false
 		restoreGhostCharacter()
 		if FloatingGhostBtn then
 			FloatingGhostBtn.Text = "GHOST"
+			FloatingGhostBtn.BackgroundColor3 = COLOR_WHITE
+			FloatingGhostBtn.BackgroundTransparency = 0.35
 			FloatingGhostBtn.TextColor3 = COLOR_BLACK
 			if FloatingGhostStroke then
 				FloatingGhostStroke.Color = COLOR_BLACK
+				FloatingGhostStroke.Transparency = 0.05
 			end
 		end
 		setStatus("Ghost: OFF")
 		return
 	end
 
+	restoreGhostCharacter()
 	GhostActive = true
-	table.clear(GhostSavedTrans)
+
 	local char = LocalPlayer.Character
 	if char then
 		for _, desc in ipairs(char:GetDescendants()) do
@@ -912,15 +940,29 @@ local function setGhostAbility(enabled)
 	end
 
 	if FloatingGhostBtn then
-		FloatingGhostBtn.Text = "GHOST\nON"
+		FloatingGhostBtn.BackgroundColor3 = COLOR_WHITE
+		FloatingGhostBtn.BackgroundTransparency = 0.12
 		FloatingGhostBtn.TextColor3 = COLOR_WALLHOP_ACCENT
 		if FloatingGhostStroke then
 			FloatingGhostStroke.Color = COLOR_WALLHOP_ACCENT
+			FloatingGhostStroke.Transparency = 0.05
 		end
 	end
 	setStatus("Ghost: ON (5s)")
 
-	task.delay(GHOST_DURATION, function()
+	GhostCountdownTask = task.spawn(function()
+		local remaining = GHOST_DURATION
+		while remaining > 0 do
+			if token ~= GhostToken or not GhostActive or State.Terminated then
+				return
+			end
+			if FloatingGhostBtn then
+				FloatingGhostBtn.Text = string.format("GHOST\n%.1fs", remaining)
+			end
+			local step = math.min(0.1, remaining)
+			task.wait(step)
+			remaining -= step
+		end
 		if token == GhostToken and GhostActive and not State.Terminated then
 			setGhostAbility(false)
 		end
@@ -1758,9 +1800,15 @@ local function applyThemeAndTransparency()
 			FloatingWallHopStroke.Transparency = 0.05
 		end
 	end
-	if FloatingGhostBtn then
+	if FloatingGhostBtn and not GhostActive then
+		FloatingGhostBtn.Text = "GHOST"
 		FloatingGhostBtn.BackgroundColor3 = COLOR_WHITE
-		FloatingGhostBtn.BackgroundTransparency = GhostActive and 0.12 or 0.35
+		FloatingGhostBtn.BackgroundTransparency = 0.35
+		FloatingGhostBtn.TextColor3 = COLOR_BLACK
+		if FloatingGhostStroke then
+			FloatingGhostStroke.Color = COLOR_BLACK
+			FloatingGhostStroke.Transparency = 0.05
+		end
 	end
 end
 
@@ -2231,7 +2279,7 @@ local function buildUi()
 
 	local statusBar = Instance.new("TextLabel")
 	statusBar.Size = UDim2.new(1, -16, 0, 22)
-	statusBar.Position = UDim2.fromOffset(8, 1, -28)
+	statusBar.Position = UDim2.new(0, 8, 1, -28)
 	statusBar.BackgroundTransparency = 1
 	statusBar.Font = Enum.Font.GothamBold
 	statusBar.TextSize = 10
