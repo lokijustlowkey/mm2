@@ -155,10 +155,7 @@ local JUMP_HEIGHT_MIN = 7.2
 local JUMP_HEIGHT_MAX = 60
 local JUMP_HEIGHT_DEFAULT = 7.2
 
-local GHOST_DURATION = 5.0
-
 local DEFAULT_WALLHOP_POS = { 0.84, 0, 0.70, 0 }
-local DEFAULT_GHOST_POS = { 0.84, 0, 0.82, 0 }
 local DEFAULT_WATCHER_POS = { 0.04, 0, 0.16, 0 }
 
 local OriginalLighting = {
@@ -177,7 +174,6 @@ end
 
 local saved = type(env.AceEspSavedState) == "table" and env.AceEspSavedState or {}
 local savedPos = type(saved.WallHopBtnPos) == "table" and saved.WallHopBtnPos or DEFAULT_WALLHOP_POS
-local savedGhostPos = type(saved.GhostBtnPos) == "table" and saved.GhostBtnPos or DEFAULT_GHOST_POS
 local savedWatcherPos = type(saved.WatcherBtnPos) == "table" and saved.WatcherBtnPos or DEFAULT_WATCHER_POS
 local savedMode = (saved.WallHopMode == "V1" or saved.WallHopMode == "V2") and saved.WallHopMode or "V2"
 local savedTheme = THEMES[saved.Theme] and saved.Theme or "Obsidian"
@@ -218,12 +214,6 @@ local State = {
 		tonumber(savedPos[2]) or DEFAULT_WALLHOP_POS[2],
 		tonumber(savedPos[3]) or DEFAULT_WALLHOP_POS[3],
 		tonumber(savedPos[4]) or DEFAULT_WALLHOP_POS[4],
-	},
-	GhostBtnPos = {
-		tonumber(savedGhostPos[1]) or DEFAULT_GHOST_POS[1],
-		tonumber(savedGhostPos[2]) or DEFAULT_GHOST_POS[2],
-		tonumber(savedGhostPos[3]) or DEFAULT_GHOST_POS[3],
-		tonumber(savedGhostPos[4]) or DEFAULT_GHOST_POS[4],
 	},
 	WatcherBtnPos = {
 		tonumber(savedWatcherPos[1]) or DEFAULT_WATCHER_POS[1],
@@ -267,7 +257,6 @@ local function persistState()
 		WallHop = State.WallHop,
 		WallHopMode = State.WallHopMode,
 		WallHopBtnPos = { State.WallHopBtnPos[1], State.WallHopBtnPos[2], State.WallHopBtnPos[3], State.WallHopBtnPos[4] },
-		GhostBtnPos = { State.GhostBtnPos[1], State.GhostBtnPos[2], State.GhostBtnPos[3], State.GhostBtnPos[4] },
 		WatcherBtnPos = { State.WatcherBtnPos[1], State.WatcherBtnPos[2], State.WatcherBtnPos[3], State.WatcherBtnPos[4] },
 		WalkSpeedEnabled = State.WalkSpeedEnabled,
 		WalkSpeed = State.WalkSpeed,
@@ -333,8 +322,6 @@ local JumpHeightUI = nil
 local TransparencyUI = nil
 local FloatingWallHopBtn = nil
 local FloatingWallHopStroke = nil
-local FloatingGhostBtn = nil
-local FloatingGhostStroke = nil
 local FloatingWatcherBtn = nil
 local WatcherEyeRuntime = nil
 local ScreenGuiRef = nil
@@ -354,10 +341,6 @@ local SkinnedBorders = {}
 local SkinnedText = {}
 local SkinnedMuted = {}
 local SavedPartCollisions = {}
-local GhostActive = false
-local GhostToken = 0
-local GhostCountdownTask = nil
-local GhostSavedTrans = {}
 local ActiveFlingTask = nil
 
 local function currentTheme()
@@ -853,120 +836,6 @@ local function setWallHopEnabled(enabled)
 		end
 		WallHop.Conn = nil
 	end
-end
-
--- Ghost ability: client-side invisibility for 5 seconds, guaranteed auto-reset
-local function restoreGhostCharacter()
-	local char = LocalPlayer.Character
-	for inst, prev in pairs(GhostSavedTrans) do
-		if inst and inst.Parent then
-			pcall(function()
-				if inst:IsA("BasePart") then
-					inst.LocalTransparencyModifier = prev.ltm or 0
-					inst.Transparency = prev.t or 0
-				elseif inst:IsA("Decal") then
-					inst.Transparency = prev.t or 0
-				end
-			end)
-		end
-	end
-	table.clear(GhostSavedTrans)
-
-	if char then
-		for _, desc in ipairs(char:GetDescendants()) do
-			if desc:IsA("BasePart") and desc.Name ~= "HumanoidRootPart" then
-				pcall(function()
-					desc.LocalTransparencyModifier = 0
-					if desc.Transparency >= 0.95 then
-						desc.Transparency = 0
-					end
-				end)
-			elseif desc:IsA("Decal") then
-				pcall(function()
-					if desc.Transparency >= 0.95 then
-						desc.Transparency = 0
-					end
-				end)
-			end
-		end
-	end
-end
-
-local function setGhostAbility(enabled)
-	GhostToken += 1
-	local token = GhostToken
-
-	if GhostCountdownTask then
-		pcall(task.cancel, GhostCountdownTask)
-		GhostCountdownTask = nil
-	end
-
-	if not enabled or State.Terminated then
-		GhostActive = false
-		restoreGhostCharacter()
-		if FloatingGhostBtn then
-			FloatingGhostBtn.Text = "GHOST"
-			FloatingGhostBtn.BackgroundColor3 = COLOR_WHITE
-			FloatingGhostBtn.BackgroundTransparency = 0.35
-			FloatingGhostBtn.TextColor3 = COLOR_BLACK
-			if FloatingGhostStroke then
-				FloatingGhostStroke.Color = COLOR_BLACK
-				FloatingGhostStroke.Transparency = 0.05
-			end
-		end
-		setStatus("Ghost: OFF")
-		return
-	end
-
-	restoreGhostCharacter()
-	GhostActive = true
-
-	local char = LocalPlayer.Character
-	if char then
-		for _, desc in ipairs(char:GetDescendants()) do
-			if desc:IsA("BasePart") and desc.Name ~= "HumanoidRootPart" then
-				GhostSavedTrans[desc] = { t = desc.Transparency, ltm = desc.LocalTransparencyModifier }
-				pcall(function()
-					desc.LocalTransparencyModifier = 1
-					desc.Transparency = 1
-				end)
-			elseif desc:IsA("Decal") then
-				GhostSavedTrans[desc] = { t = desc.Transparency }
-				pcall(function()
-					desc.Transparency = 1
-				end)
-			end
-		end
-	end
-
-	if FloatingGhostBtn then
-		FloatingGhostBtn.BackgroundColor3 = COLOR_WHITE
-		FloatingGhostBtn.BackgroundTransparency = 0.12
-		FloatingGhostBtn.TextColor3 = COLOR_WALLHOP_ACCENT
-		if FloatingGhostStroke then
-			FloatingGhostStroke.Color = COLOR_WALLHOP_ACCENT
-			FloatingGhostStroke.Transparency = 0.05
-		end
-	end
-	setStatus("Ghost: ON (5s)")
-
-	GhostCountdownTask = task.spawn(function()
-		local remaining = GHOST_DURATION
-		while remaining > 0 do
-			if token ~= GhostToken or not GhostActive or State.Terminated then
-				return
-			end
-			if FloatingGhostBtn then
-				FloatingGhostBtn.Text = string.format("GHOST\n%.1fs", remaining)
-			end
-			local step = math.min(0.1, remaining)
-			task.wait(step)
-			remaining -= step
-		end
-		if token == GhostToken and GhostActive and not State.Terminated then
-			setGhostAbility(false)
-		end
-	end)
 end
 
 -- Anti-Fling & Fling
@@ -1800,16 +1669,6 @@ local function applyThemeAndTransparency()
 			FloatingWallHopStroke.Transparency = 0.05
 		end
 	end
-	if FloatingGhostBtn and not GhostActive then
-		FloatingGhostBtn.Text = "GHOST"
-		FloatingGhostBtn.BackgroundColor3 = COLOR_WHITE
-		FloatingGhostBtn.BackgroundTransparency = 0.35
-		FloatingGhostBtn.TextColor3 = COLOR_BLACK
-		if FloatingGhostStroke then
-			FloatingGhostStroke.Color = COLOR_BLACK
-			FloatingGhostStroke.Transparency = 0.05
-		end
-	end
 end
 
 local function refreshPlayerDropdownList()
@@ -2025,8 +1884,6 @@ local function buildUi()
 	TransparencyUI = nil
 	FloatingWallHopBtn = nil
 	FloatingWallHopStroke = nil
-	FloatingGhostBtn = nil
-	FloatingGhostStroke = nil
 	FloatingWatcherBtn = nil
 	WatcherEyeRuntime = nil
 
@@ -2108,39 +1965,6 @@ local function buildUi()
 				persistState()
 			elseif not wallWasOnAtPress then
 				setToggle("WallHop", true)
-			end
-		end,
-	})
-
-	-- Boxy white / semi-transparent white Ghost button (5s auto-off)
-	local ghostBtn = Instance.new("TextButton")
-	ghostBtn.Name = "GhostFloatingBtn"
-	ghostBtn.Size = UDim2.fromOffset(54, 54)
-	ghostBtn.Position = UDim2.new(State.GhostBtnPos[1], State.GhostBtnPos[2], State.GhostBtnPos[3], State.GhostBtnPos[4])
-	ghostBtn.BackgroundColor3 = COLOR_WHITE
-	ghostBtn.BackgroundTransparency = 0.35
-	ghostBtn.BorderSizePixel = 0
-	ghostBtn.Text = "GHOST"
-	ghostBtn.Font = Enum.Font.GothamBlack
-	ghostBtn.TextSize = 10
-	ghostBtn.TextColor3 = COLOR_BLACK
-	ghostBtn.Active = true
-	ghostBtn.AutoButtonColor = false
-	ghostBtn.ZIndex = 20
-	ghostBtn.Parent = gui
-	addCorner(ghostBtn, 8)
-	FloatingGhostStroke = addStroke(ghostBtn, 1.5, 0.05, COLOR_BLACK)
-	FloatingGhostBtn = ghostBtn
-
-	attachDrag("GhostBox", ghostBtn, ghostBtn, {
-		threshold = 5,
-		onRelease = function(dragState)
-			if dragState.moved then
-				local p = ghostBtn.Position
-				State.GhostBtnPos = { p.X.Scale, p.X.Offset, p.Y.Scale, p.Y.Offset }
-				persistState()
-			else
-				setGhostAbility(true)
 			end
 		end,
 	})
@@ -2440,54 +2264,16 @@ local function buildUi()
 		end))
 	end
 
-	do
-		local row = Instance.new("Frame")
-		row.Size = UDim2.new(1, -6, 0, 34)
-		row.BorderSizePixel = 0
-		row.LayoutOrder = 3
-		row.Parent = charPage
-		addCorner(row, 5)
-		table.insert(SkinnedRows, row)
-		table.insert(SkinnedBorders, addStroke(row, 1.5, 0, COLOR_BLACK))
-
-		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, -96, 1, 0)
-		lbl.Position = UDim2.fromOffset(10, 0)
-		lbl.BackgroundTransparency = 1
-		lbl.Text = "Ghost (5s)"
-		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = 12
-		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.Parent = row
-		table.insert(SkinnedText, lbl)
-
-		local btn = Instance.new("TextButton")
-		btn.Size = UDim2.fromOffset(66, 24)
-		btn.Position = UDim2.new(1, -74, 0.5, -12)
-		btn.BorderSizePixel = 0
-		btn.Text = "Use"
-		btn.Font = Enum.Font.GothamBlack
-		btn.TextSize = 11
-		btn.Parent = row
-		addCorner(btn, 4)
-		table.insert(SkinnedControls, btn)
-		table.insert(SkinnedText, btn)
-		table.insert(SkinnedBorders, addStroke(btn, 1.25, 0, COLOR_BLACK))
-		trackConn(btn.MouseButton1Click:Connect(function()
-			setGhostAbility(true)
-		end))
-	end
-
-	addToggleRow(charPage, "Anti-Fling", "AntiFling", COLOR_WHITE, 4)
-	addToggleRow(charPage, "WalkSpeed", "WalkSpeedEnabled", COLOR_WHITE, 5)
-	WalkSpeedUI = makeSliderWithBox(charPage, "WalkSpeed", WALK_SPEED_MIN, WALK_SPEED_MAX, State.WalkSpeed, 6, function(val)
+	addToggleRow(charPage, "Anti-Fling", "AntiFling", COLOR_WHITE, 3)
+	addToggleRow(charPage, "WalkSpeed", "WalkSpeedEnabled", COLOR_WHITE, 4)
+	WalkSpeedUI = makeSliderWithBox(charPage, "WalkSpeed", WALK_SPEED_MIN, WALK_SPEED_MAX, State.WalkSpeed, 5, function(val)
 		State.WalkSpeed = val
 		syncCharacterStats(false)
 		persistState()
 	end)
 
-	addToggleRow(charPage, "Jump Height", "JumpHeightEnabled", COLOR_WHITE, 7)
-	JumpHeightUI = makeSliderWithBox(charPage, "Jump Height", JUMP_HEIGHT_MIN, JUMP_HEIGHT_MAX, State.JumpHeight, 8, function(val)
+	addToggleRow(charPage, "Jump Height", "JumpHeightEnabled", COLOR_WHITE, 6)
+	JumpHeightUI = makeSliderWithBox(charPage, "Jump Height", JUMP_HEIGHT_MIN, JUMP_HEIGHT_MAX, State.JumpHeight, 7, function(val)
 		State.JumpHeight = val
 		syncCharacterStats(false)
 		persistState()
@@ -2497,7 +2283,7 @@ local function buildUi()
 		local flingCard = Instance.new("Frame")
 		flingCard.Size = UDim2.new(1, -6, 0, 108)
 		flingCard.BorderSizePixel = 0
-		flingCard.LayoutOrder = 9
+		flingCard.LayoutOrder = 8
 		flingCard.Parent = charPage
 		addCorner(flingCard, 5)
 		table.insert(SkinnedRows, flingCard)
@@ -2862,7 +2648,6 @@ terminateAll = function()
 		task.cancel(ActiveFlingTask)
 		ActiveFlingTask = nil
 	end
-	setGhostAbility(false)
 	setWallHopEnabled(false)
 	State.AntiFling = false
 	applyAntiFling()
@@ -2972,8 +2757,6 @@ trackConn(Workspace.DescendantRemoving:Connect(function(desc)
 end))
 
 trackConn(LocalPlayer.CharacterAdded:Connect(function()
-	GhostActive = false
-	table.clear(GhostSavedTrans)
 	healContainersIfWiped()
 	scheduleWorldRescan(false)
 	task.defer(function()
