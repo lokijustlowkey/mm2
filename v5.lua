@@ -227,6 +227,7 @@ local State = {
 	JumpHeight = math.clamp(tonumber(saved.JumpHeight) or JUMP_HEIGHT_DEFAULT, JUMP_HEIGHT_MIN, JUMP_HEIGHT_MAX),
 	AntiFling = saved.AntiFling ~= false,
 	TargetPlayerName = type(saved.TargetPlayerName) == "string" and saved.TargetPlayerName or "",
+	Spectate = false,
 
 	FullBright = saved.FullBright == true,
 	NightMode = saved.NightMode == true,
@@ -342,6 +343,7 @@ local SkinnedText = {}
 local SkinnedMuted = {}
 local SavedPartCollisions = {}
 local ActiveFlingTask = nil
+local SpectateTargetPlayer = nil
 
 local function currentTheme()
 	return THEMES[State.Theme] or THEMES.Obsidian
@@ -838,7 +840,7 @@ local function setWallHopEnabled(enabled)
 	end
 end
 
--- Anti-Fling & Fling
+-- Anti-Fling, Spectate & Fling
 local function applyAntiFling()
 	local char = LocalPlayer.Character
 	if not char then
@@ -905,6 +907,66 @@ local function getCharacterRoot(player)
 		return nil
 	end
 	return char:FindFirstChild("HumanoidRootPart") or char:FindFirstChildWhichIsA("BasePart")
+end
+
+local function restoreOwnCamera()
+	local cam = Workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	cam.CameraType = Enum.CameraType.Custom
+	local char = LocalPlayer.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		cam.CameraSubject = hum
+	end
+end
+
+local function applySpectateCamera()
+	local cam = Workspace.CurrentCamera
+	if not cam or State.Terminated or not State.Spectate then
+		return
+	end
+	local query = (TargetBoxRef and TargetBoxRef.Text) or State.TargetPlayerName
+	local target = findTargetPlayer(query)
+	if not target then
+		SpectateTargetPlayer = nil
+		return
+	end
+	SpectateTargetPlayer = target
+	local char = target.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum and hum.Parent then
+		cam.CameraType = Enum.CameraType.Custom
+		if cam.CameraSubject ~= hum then
+			cam.CameraSubject = hum
+		end
+	end
+end
+
+local function setSpectateEnabled(enabled, silentStatus)
+	State.Spectate = enabled == true
+	if not State.Spectate then
+		SpectateTargetPlayer = nil
+		restoreOwnCamera()
+		if not silentStatus then
+			setStatus("Spectate off")
+		end
+		return
+	end
+	local query = (TargetBoxRef and TargetBoxRef.Text) or State.TargetPlayerName
+	State.TargetPlayerName = query
+	local target = findTargetPlayer(query)
+	if not target then
+		State.Spectate = false
+		SpectateTargetPlayer = nil
+		restoreOwnCamera()
+		setStatus("Spectate: player not found")
+		return
+	end
+	SpectateTargetPlayer = target
+	applySpectateCamera()
+	setStatus("Spectating " .. target.DisplayName)
 end
 
 local function teleportToCFrame(cf)
@@ -982,10 +1044,17 @@ local function flingTargetPlayer()
 		end
 	end
 
+	-- Snap on the first frame immediately before entering the Heartbeat latch loop
+	pcall(function()
+		myRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, -1.1)
+		myRoot.AssemblyLinearVelocity = Vector3.new(0, 180, 0)
+		myRoot.AssemblyAngularVelocity = Vector3.new(9999, 9999, 9999)
+	end)
+
 	setStatus("Flinging " .. target.DisplayName .. "...")
 
 	ActiveFlingTask = task.spawn(function()
-		local deadline = os.clock() + 1.8
+		local deadline = os.clock() + 1.6
 		while os.clock() < deadline and not State.Terminated do
 			local tRoot = getCharacterRoot(target)
 			local r = getCharacterRoot(LocalPlayer)
@@ -993,8 +1062,8 @@ local function flingTargetPlayer()
 				break
 			end
 			pcall(function()
-				r.CFrame = tRoot.CFrame * CFrame.new(0, 0, -1.5)
-				r.AssemblyLinearVelocity = Vector3.new(0, 140, 0)
+				r.CFrame = tRoot.CFrame * CFrame.new(0, 0, -1.1)
+				r.AssemblyLinearVelocity = Vector3.new(0, 180, 0)
 				r.AssemblyAngularVelocity = Vector3.new(9999, 9999, 9999)
 			end)
 			RunService.Heartbeat:Wait()
@@ -1016,6 +1085,9 @@ local function flingTargetPlayer()
 			end
 		end
 		ActiveFlingTask = nil
+		if State.Spectate then
+			applySpectateCamera()
+		end
 		setStatus("Fling done: " .. target.DisplayName)
 	end)
 end
@@ -1206,6 +1278,9 @@ local function hookPlayer(player)
 		task.defer(function()
 			if not State.Terminated then
 				ensurePlayerVisual(player)
+				if State.Spectate and SpectateTargetPlayer == player then
+					applySpectateCamera()
+				end
 			end
 		end)
 	end))
@@ -1702,6 +1777,10 @@ local function refreshPlayerDropdownList()
 					PlayerDropdownBtnRef.Text = plr.Name
 				end
 				PlayerDropdownListRef.Visible = false
+				if State.Spectate then
+					applySpectateCamera()
+					setStatus("Spectating " .. plr.DisplayName)
+				end
 				persistState()
 			end))
 		end
@@ -1735,6 +1814,8 @@ local function setToggle(key, val)
 		end
 	elseif key == "WallHop" then
 		setWallHopEnabled(val)
+	elseif key == "Spectate" then
+		setSpectateEnabled(val, false)
 	elseif key == "WalkSpeedEnabled" or key == "JumpHeightEnabled" then
 		syncCharacterStats(false)
 	elseif key == "AntiFling" then
@@ -2265,15 +2346,16 @@ local function buildUi()
 	end
 
 	addToggleRow(charPage, "Anti-Fling", "AntiFling", COLOR_WHITE, 3)
-	addToggleRow(charPage, "WalkSpeed", "WalkSpeedEnabled", COLOR_WHITE, 4)
-	WalkSpeedUI = makeSliderWithBox(charPage, "WalkSpeed", WALK_SPEED_MIN, WALK_SPEED_MAX, State.WalkSpeed, 5, function(val)
+	addToggleRow(charPage, "Spectate", "Spectate", ROLE_COLORS.Sheriff, 4)
+	addToggleRow(charPage, "WalkSpeed", "WalkSpeedEnabled", COLOR_WHITE, 5)
+	WalkSpeedUI = makeSliderWithBox(charPage, "WalkSpeed", WALK_SPEED_MIN, WALK_SPEED_MAX, State.WalkSpeed, 6, function(val)
 		State.WalkSpeed = val
 		syncCharacterStats(false)
 		persistState()
 	end)
 
-	addToggleRow(charPage, "Jump Height", "JumpHeightEnabled", COLOR_WHITE, 6)
-	JumpHeightUI = makeSliderWithBox(charPage, "Jump Height", JUMP_HEIGHT_MIN, JUMP_HEIGHT_MAX, State.JumpHeight, 7, function(val)
+	addToggleRow(charPage, "Jump Height", "JumpHeightEnabled", COLOR_WHITE, 7)
+	JumpHeightUI = makeSliderWithBox(charPage, "Jump Height", JUMP_HEIGHT_MIN, JUMP_HEIGHT_MAX, State.JumpHeight, 8, function(val)
 		State.JumpHeight = val
 		syncCharacterStats(false)
 		persistState()
@@ -2283,7 +2365,7 @@ local function buildUi()
 		local flingCard = Instance.new("Frame")
 		flingCard.Size = UDim2.new(1, -6, 0, 108)
 		flingCard.BorderSizePixel = 0
-		flingCard.LayoutOrder = 8
+		flingCard.LayoutOrder = 9
 		flingCard.Parent = charPage
 		addCorner(flingCard, 5)
 		table.insert(SkinnedRows, flingCard)
@@ -2306,6 +2388,9 @@ local function buildUi()
 
 		trackConn(box.FocusLost:Connect(function()
 			State.TargetPlayerName = box.Text
+			if State.Spectate then
+				applySpectateCamera()
+			end
 			persistState()
 		end))
 
@@ -2644,6 +2729,9 @@ terminateAll = function()
 		return
 	end
 	State.Terminated = true
+	State.Spectate = false
+	SpectateTargetPlayer = nil
+	restoreOwnCamera()
 	if ActiveFlingTask then
 		task.cancel(ActiveFlingTask)
 		ActiveFlingTask = nil
@@ -2718,6 +2806,10 @@ end))
 trackConn(Players.PlayerRemoving:Connect(function(plr)
 	disconnectPlayerHooks(plr)
 	clearPlayerVisual(plr)
+	if State.Spectate and SpectateTargetPlayer == plr then
+		SpectateTargetPlayer = nil
+		setStatus("Spectate: target left")
+	end
 	refreshPlayerDropdownList()
 end))
 
@@ -2763,6 +2855,11 @@ trackConn(LocalPlayer.CharacterAdded:Connect(function()
 		if not State.Terminated then
 			syncCharacterStats(false)
 			applyAntiFling()
+			if State.Spectate then
+				applySpectateCamera()
+			else
+				restoreOwnCamera()
+			end
 		end
 	end)
 end))
@@ -2815,6 +2912,10 @@ trackConn(RunService.RenderStepped:Connect(function(dt)
 		performWallHop(State.WallHopMode == "V1")
 	end
 	stepWallHopFlick(dt)
+
+	if State.Spectate and not ActiveFlingTask then
+		applySpectateCamera()
+	end
 
 	playerListTimer += dt
 	if playerListTimer >= PLAYER_LIST_REFRESH_INTERVAL then
