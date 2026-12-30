@@ -3,9 +3,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local Workspace = game:GetService("Workspace")
-local TextChatService = game:GetService("TextChatService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local AssetService = game:GetService("AssetService")
 local Lighting = game:GetService("Lighting")
 
 local LocalPlayer = Players.LocalPlayer
@@ -13,116 +11,196 @@ if not LocalPlayer then
 	return
 end
 
+local RUNE_ORDER = {
+	"Void Rune",
+	"Soul Rune",
+	"Moon Rune",
+	"Nature Rune",
+	"Abyss Rune",
+	"Blood Rune",
+	"Ash Rune",
+	"Arcane Rune",
+	"Plague Rune",
+	"Domination Rune",
+	"Bastion Rune",
+	"Astral Rune",
+	"Forge Rune",
+	"Relic Rune",
+}
+
 local THEMES = {
-	Obsidian = {
-		Primary = Color3.fromRGB(16, 16, 20),
-		Surface = Color3.fromRGB(24, 24, 30),
-		Control = Color3.fromRGB(36, 36, 44),
-		Accent = Color3.fromRGB(92, 96, 108),
-		Text = Color3.fromRGB(242, 244, 248),
-		Muted = Color3.fromRGB(160, 166, 178),
+	["Void Rune"] = {
+		sigil = "🕳️",
+		Primary = Color3.fromRGB(10, 10, 12),
+		Surface = Color3.fromRGB(18, 18, 22),
+		Control = Color3.fromRGB(28, 28, 34),
+		Accent = Color3.fromRGB(82, 84, 94),
+		Text = Color3.fromRGB(224, 226, 232),
+		Muted = Color3.fromRGB(116, 120, 132),
 		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(130, 134, 146),
 	},
-	Ivory = {
-		Primary = Color3.fromRGB(238, 240, 244),
-		Surface = Color3.fromRGB(224, 228, 234),
-		Control = Color3.fromRGB(204, 210, 218),
-		Accent = Color3.fromRGB(255, 255, 255),
+	["Soul Rune"] = {
+		sigil = "👻",
+		Primary = Color3.fromRGB(232, 234, 238),
+		Surface = Color3.fromRGB(214, 218, 224),
+		Control = Color3.fromRGB(194, 199, 207),
+		Accent = Color3.fromRGB(250, 252, 255),
 		Text = Color3.fromRGB(10, 10, 14),
-		Muted = Color3.fromRGB(58, 62, 70),
+		Muted = Color3.fromRGB(64, 68, 76),
 		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(26, 28, 34),
 	},
-	Crimson = {
-		Primary = Color3.fromRGB(178, 24, 38),
-		Surface = Color3.fromRGB(132, 18, 28),
-		Control = Color3.fromRGB(96, 14, 22),
-		Accent = Color3.fromRGB(235, 48, 66),
-		Text = Color3.fromRGB(252, 244, 246),
-		Muted = Color3.fromRGB(224, 178, 184),
+	["Moon Rune"] = {
+		sigil = "🌙",
+		Primary = Color3.fromRGB(18, 20, 26),
+		Surface = Color3.fromRGB(28, 31, 39),
+		Control = Color3.fromRGB(40, 44, 54),
+		Accent = Color3.fromRGB(154, 166, 184),
+		Text = Color3.fromRGB(228, 232, 240),
+		Muted = Color3.fromRGB(134, 142, 156),
 		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(186, 196, 212),
 	},
-	Cobalt = {
-		Primary = Color3.fromRGB(28, 92, 212),
-		Surface = Color3.fromRGB(20, 68, 162),
-		Control = Color3.fromRGB(16, 50, 122),
-		Accent = Color3.fromRGB(68, 142, 255),
-		Text = Color3.fromRGB(244, 248, 255),
-		Muted = Color3.fromRGB(182, 204, 242),
+	["Nature Rune"] = {
+		sigil = "🌿",
+		Primary = Color3.fromRGB(10, 18, 14),
+		Surface = Color3.fromRGB(16, 28, 22),
+		Control = Color3.fromRGB(24, 40, 31),
+		Accent = Color3.fromRGB(54, 128, 82),
+		Text = Color3.fromRGB(214, 228, 219),
+		Muted = Color3.fromRGB(114, 138, 124),
 		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(96, 168, 122),
 	},
-	Emerald = {
-		Primary = Color3.fromRGB(20, 158, 86),
-		Surface = Color3.fromRGB(15, 118, 64),
-		Control = Color3.fromRGB(12, 86, 48),
-		Accent = Color3.fromRGB(48, 224, 126),
-		Text = Color3.fromRGB(242, 255, 248),
-		Muted = Color3.fromRGB(174, 228, 198),
+	["Abyss Rune"] = {
+		sigil = "🌊",
+		Primary = Color3.fromRGB(9, 14, 24),
+		Surface = Color3.fromRGB(14, 22, 36),
+		Control = Color3.fromRGB(20, 32, 52),
+		Accent = Color3.fromRGB(44, 96, 158),
+		Text = Color3.fromRGB(212, 224, 240),
+		Muted = Color3.fromRGB(108, 130, 156),
 		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(84, 142, 206),
 	},
-	Amber = {
-		Primary = Color3.fromRGB(218, 116, 18),
-		Surface = Color3.fromRGB(168, 88, 14),
-		Control = Color3.fromRGB(122, 64, 10),
-		Accent = Color3.fromRGB(255, 156, 42),
-		Text = Color3.fromRGB(12, 10, 8),
-		Muted = Color3.fromRGB(42, 30, 18),
+	["Blood Rune"] = {
+		sigil = "🩸",
+		Primary = Color3.fromRGB(22, 9, 12),
+		Surface = Color3.fromRGB(34, 13, 18),
+		Control = Color3.fromRGB(48, 18, 25),
+		Accent = Color3.fromRGB(164, 34, 48),
+		Text = Color3.fromRGB(234, 214, 218),
+		Muted = Color3.fromRGB(146, 114, 122),
 		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(198, 68, 82),
 	},
-	Burgundy = {
-		Primary = Color3.fromRGB(116, 20, 42),
-		Surface = Color3.fromRGB(86, 14, 32),
-		Control = Color3.fromRGB(62, 10, 24),
-		Accent = Color3.fromRGB(168, 36, 66),
-		Text = Color3.fromRGB(250, 242, 245),
-		Muted = Color3.fromRGB(214, 174, 184),
+	["Ash Rune"] = {
+		sigil = "🔥",
+		Primary = Color3.fromRGB(24, 13, 8),
+		Surface = Color3.fromRGB(36, 20, 12),
+		Control = Color3.fromRGB(52, 28, 16),
+		Accent = Color3.fromRGB(182, 84, 30),
+		Text = Color3.fromRGB(238, 220, 208),
+		Muted = Color3.fromRGB(152, 126, 110),
 		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(214, 118, 64),
 	},
-	Rose = {
-		Primary = Color3.fromRGB(218, 84, 142),
-		Surface = Color3.fromRGB(172, 62, 112),
-		Control = Color3.fromRGB(126, 44, 82),
-		Accent = Color3.fromRGB(255, 134, 186),
-		Text = Color3.fromRGB(14, 8, 12),
-		Muted = Color3.fromRGB(54, 26, 40),
+	["Arcane Rune"] = {
+		sigil = "🔮",
+		Primary = Color3.fromRGB(16, 10, 24),
+		Surface = Color3.fromRGB(25, 16, 38),
+		Control = Color3.fromRGB(36, 23, 54),
+		Accent = Color3.fromRGB(118, 64, 174),
+		Text = Color3.fromRGB(228, 218, 242),
+		Muted = Color3.fromRGB(132, 118, 152),
 		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(156, 106, 214),
 	},
-	Midnight = {
-		Primary = Color3.fromRGB(86, 36, 188),
-		Surface = Color3.fromRGB(62, 26, 142),
-		Control = Color3.fromRGB(44, 18, 104),
-		Accent = Color3.fromRGB(138, 82, 255),
-		Text = Color3.fromRGB(246, 242, 255),
-		Muted = Color3.fromRGB(196, 182, 236),
+	["Plague Rune"] = {
+		sigil = "☣️",
+		Primary = Color3.fromRGB(22, 19, 9),
+		Surface = Color3.fromRGB(34, 29, 13),
+		Control = Color3.fromRGB(48, 41, 18),
+		Accent = Color3.fromRGB(166, 138, 38),
+		Text = Color3.fromRGB(236, 228, 206),
+		Muted = Color3.fromRGB(146, 138, 108),
 		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(204, 174, 72),
 	},
-	Slate = {
-		Primary = Color3.fromRGB(96, 106, 120),
-		Surface = Color3.fromRGB(72, 80, 92),
-		Control = Color3.fromRGB(52, 58, 68),
-		Accent = Color3.fromRGB(146, 158, 174),
-		Text = Color3.fromRGB(244, 246, 250),
-		Muted = Color3.fromRGB(198, 204, 214),
+	["Domination Rune"] = {
+		sigil = "👑",
+		Primary = Color3.fromRGB(18, 8, 11),
+		Surface = Color3.fromRGB(28, 12, 17),
+		Control = Color3.fromRGB(40, 17, 24),
+		Accent = Color3.fromRGB(114, 26, 42),
+		Text = Color3.fromRGB(228, 212, 216),
+		Muted = Color3.fromRGB(132, 110, 116),
 		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(156, 54, 72),
+	},
+	["Bastion Rune"] = {
+		sigil = "🛡️",
+		Primary = Color3.fromRGB(14, 15, 17),
+		Surface = Color3.fromRGB(22, 24, 27),
+		Control = Color3.fromRGB(32, 35, 39),
+		Accent = Color3.fromRGB(98, 106, 118),
+		Text = Color3.fromRGB(220, 224, 230),
+		Muted = Color3.fromRGB(118, 124, 134),
+		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(144, 152, 166),
+	},
+	["Astral Rune"] = {
+		sigil = "☄️",
+		Primary = Color3.fromRGB(11, 12, 26),
+		Surface = Color3.fromRGB(18, 20, 40),
+		Control = Color3.fromRGB(26, 29, 56),
+		Accent = Color3.fromRGB(78, 92, 186),
+		Text = Color3.fromRGB(218, 222, 244),
+		Muted = Color3.fromRGB(116, 122, 158),
+		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(124, 138, 224),
+	},
+	["Forge Rune"] = {
+		sigil = "⚒️",
+		Primary = Color3.fromRGB(23, 12, 9),
+		Surface = Color3.fromRGB(35, 18, 14),
+		Control = Color3.fromRGB(50, 26, 20),
+		Accent = Color3.fromRGB(156, 66, 36),
+		Text = Color3.fromRGB(234, 216, 208),
+		Muted = Color3.fromRGB(146, 118, 108),
+		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(196, 102, 68),
+	},
+	["Relic Rune"] = {
+		sigil = "🦴",
+		Primary = Color3.fromRGB(216, 210, 198),
+		Surface = Color3.fromRGB(198, 191, 178),
+		Control = Color3.fromRGB(178, 170, 156),
+		Accent = Color3.fromRGB(238, 233, 224),
+		Text = Color3.fromRGB(16, 14, 12),
+		Muted = Color3.fromRGB(76, 70, 62),
+		Border = Color3.fromRGB(4, 4, 6),
+		Ring = Color3.fromRGB(44, 38, 32),
 	},
 }
 
-local THEME_ORDER = {
-	"Obsidian",
-	"Ivory",
-	"Crimson",
-	"Cobalt",
-	"Emerald",
-	"Amber",
-	"Burgundy",
-	"Rose",
-	"Midnight",
-	"Slate",
+local LEGACY_THEME_MAP = {
+	Obsidian = "Void Rune",
+	Ivory = "Soul Rune",
+	Crimson = "Blood Rune",
+	Cobalt = "Abyss Rune",
+	Emerald = "Nature Rune",
+	Amber = "Ash Rune",
+	Burgundy = "Domination Rune",
+	Rose = "Blood Rune",
+	Midnight = "Arcane Rune",
+	Slate = "Bastion Rune",
 }
 
 local COLOR_BG = Color3.fromRGB(6, 6, 8)
 local COLOR_WHITE = Color3.fromRGB(255, 255, 255)
 local COLOR_BLACK = Color3.fromRGB(4, 4, 6)
-local COLOR_WALLHOP_ACCENT = Color3.fromRGB(196, 36, 48)
 
 local ROLE_COLORS = {
 	Murderer = Color3.fromRGB(235, 28, 38),
@@ -132,21 +210,22 @@ local ROLE_COLORS = {
 }
 local GUN_COLOR = Color3.fromRGB(0, 255, 72)
 local COIN_COLOR = Color3.fromRGB(235, 214, 112)
-local DEAD_CHAT_COLOR = Color3.fromRGB(175, 182, 194)
 
 local PANEL_WIDTH = 294
 local PANEL_HEIGHT = 564
 local HEADER_HEIGHT = 44
 
-local MAX_COIN_HIGHLIGHTS = 48
+local MAX_COIN_HIGHLIGHTS = 24 -- trimmed from 48 to cut GPU Highlight overhead
 local COIN_MAX_COUNT_DEFAULT = 150
 local COIN_MAX_COUNT_MAX = 1000
 local COIN_RANGE_MIN = 25
 local COIN_RANGE_MAX = 600
 local COIN_RANGE_DEFAULT = 180
-local ROLE_SCAN_INTERVAL = 0.2
-local COIN_SORT_INTERVAL = 0.25
-local GUN_FALLBACK_INTERVAL = 0.75
+local ROLE_SCAN_INTERVAL = 0.28
+local COIN_SORT_INTERVAL = 0.45
+local GUN_FALLBACK_INTERVAL = 1.0
+local ANTI_FLING_INTERVAL = 0.25
+local STATS_SYNC_INTERVAL = 0.20
 local PLAYER_LIST_REFRESH_INTERVAL = 60
 
 local WALK_SPEED_MIN = 16
@@ -170,15 +249,17 @@ local OriginalLighting = {
 }
 
 local env = (getgenv and getgenv()) or _G
-if type(env.UnloadAceEsp) == "function" then
-	pcall(env.UnloadAceEsp)
+if type(env.UnloadWatcher) == "function" then
+	pcall(env.UnloadWatcher)
 end
 
-local saved = type(env.AceEspSavedState) == "table" and env.AceEspSavedState or {}
+local saved = type(env.WatcherSavedState) == "table" and env.WatcherSavedState or {}
 local savedPos = type(saved.WallHopBtnPos) == "table" and saved.WallHopBtnPos or DEFAULT_WALLHOP_POS
 local savedWatcherPos = type(saved.WatcherBtnPos) == "table" and saved.WatcherBtnPos or DEFAULT_WATCHER_POS
 local savedMode = (saved.WallHopMode == "V1" or saved.WallHopMode == "V2") and saved.WallHopMode or "V2"
-local savedTheme = THEMES[saved.Theme] and saved.Theme or "Obsidian"
+
+local rawTheme = saved.Theme
+local resolvedTheme = THEMES[rawTheme] and rawTheme or (LEGACY_THEME_MAP[rawTheme] or "Void Rune")
 
 local savedToggleKey = Enum.KeyCode.Delete
 if type(saved.UiToggleKeyName) == "string" and Enum.KeyCode[saved.UiToggleKeyName] then
@@ -187,7 +268,7 @@ end
 
 local State = {
 	ActiveTab = (saved.ActiveTab == "ESP" or saved.ActiveTab == "Character" or saved.ActiveTab == "Teleports" or saved.ActiveTab == "Settings") and saved.ActiveTab or "ESP",
-	Theme = savedTheme,
+	Theme = resolvedTheme,
 	UiVisible = saved.UiVisible ~= false,
 	Minimized = saved.Minimized == true,
 	Terminated = false,
@@ -207,7 +288,6 @@ local State = {
 	Coin = saved.Coin ~= false,
 	CoinMaxCount = math.clamp(math.round(tonumber(saved.CoinMaxCount) or COIN_MAX_COUNT_DEFAULT), 0, COIN_MAX_COUNT_MAX),
 	CoinRange = math.clamp(tonumber(saved.CoinRange) or COIN_RANGE_DEFAULT, COIN_RANGE_MIN, COIN_RANGE_MAX),
-	DeadChat = saved.DeadChat == true,
 	GhostEsp = saved.GhostEsp ~= false,
 
 	WallHop = saved.WallHop == true,
@@ -238,7 +318,7 @@ local State = {
 }
 
 local function persistState()
-	env.AceEspSavedState = {
+	env.WatcherSavedState = {
 		ActiveTab = State.ActiveTab,
 		Theme = State.Theme,
 		UiVisible = State.UiVisible,
@@ -257,7 +337,6 @@ local function persistState()
 		Coin = State.Coin,
 		CoinMaxCount = State.CoinMaxCount,
 		CoinRange = State.CoinRange,
-		DeadChat = State.DeadChat,
 		GhostEsp = State.GhostEsp,
 		WallHop = State.WallHop,
 		WallHopMode = State.WallHopMode,
@@ -276,17 +355,17 @@ local function persistState()
 end
 
 local function getGuiParent()
-	local ok, pg = pcall(function()
-		return LocalPlayer:WaitForChild("PlayerGui", 10)
-	end)
-	if ok and pg then
-		return pg
-	end
 	if gethui then
 		local okH, hui = pcall(gethui)
 		if okH and hui then
 			return hui
 		end
+	end
+	local okP, pg = pcall(function()
+		return LocalPlayer:WaitForChild("PlayerGui", 10)
+	end)
+	if okP and pg then
+		return pg
 	end
 	local okC, cg = pcall(function()
 		return game:GetService("CoreGui")
@@ -305,7 +384,6 @@ local PlayerVisuals = {}
 local CoinParts = {}
 local CoinPool = {}
 local GunCandidates = {}
-local SeenLegacyMessages = {}
 local VisualFolder = nil
 local OverlayGui = nil
 local GunBillboard = nil
@@ -328,7 +406,9 @@ local TransparencyUI = nil
 local FloatingWallHopBtn = nil
 local FloatingWallHopStroke = nil
 local FloatingWatcherBtn = nil
-local WatcherEyeRuntime = nil
+local FloatingWatcherStroke = nil
+local FloatingWatcherEmblem = nil
+local WatermarkEmblem = nil
 local ScreenGuiRef = nil
 local panelRef = nil
 local headerRef = nil
@@ -351,7 +431,7 @@ local ActiveGrabTask = nil
 local SpectateTargetPlayer = nil
 
 local function currentTheme()
-	return THEMES[State.Theme] or THEMES.Obsidian
+	return THEMES[State.Theme] or THEMES["Void Rune"]
 end
 
 local function setStatus(msg)
@@ -382,6 +462,136 @@ local function addStroke(inst, thickness, transparency, color)
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = inst
 	return s
+end
+
+-- Lightweight 5-layer rune emblem (watermark + floating minimize button)
+local function buildFiveLayerEmblem(parent, sizePx, zBase, interactive)
+	local holder = Instance.new("Frame")
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Position = UDim2.fromScale(0.5, 0.5)
+	holder.Size = UDim2.fromOffset(sizePx, sizePx)
+	holder.BackgroundTransparency = 1
+	holder.BorderSizePixel = 0
+	holder.ZIndex = zBase
+	holder.Active = interactive == true
+	holder.Parent = parent
+
+	local outerRing = Instance.new("Frame")
+	outerRing.AnchorPoint = Vector2.new(0.5, 0.5)
+	outerRing.Position = UDim2.fromScale(0.5, 0.5)
+	outerRing.Size = UDim2.fromScale(0.96, 0.96)
+	outerRing.BackgroundTransparency = 1
+	outerRing.BorderSizePixel = 0
+	outerRing.ZIndex = zBase + 1
+	outerRing.Parent = holder
+	addCorner(outerRing, 999)
+	local outerStroke = addStroke(outerRing, 1.5, 0.1, Color3.fromRGB(160, 166, 178))
+
+	local hexFrame = Instance.new("Frame")
+	hexFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	hexFrame.Position = UDim2.fromScale(0.5, 0.5)
+	hexFrame.Size = UDim2.fromScale(0.66, 0.66)
+	hexFrame.Rotation = 45
+	hexFrame.BackgroundTransparency = 1
+	hexFrame.BorderSizePixel = 0
+	hexFrame.ZIndex = zBase + 2
+	hexFrame.Parent = holder
+	addCorner(hexFrame, 6)
+	local hexStroke = addStroke(hexFrame, 1.35, 0.15, Color3.fromRGB(160, 166, 178))
+
+	local innerCircle = Instance.new("Frame")
+	innerCircle.AnchorPoint = Vector2.new(0.5, 0.5)
+	innerCircle.Position = UDim2.fromScale(0.5, 0.5)
+	innerCircle.Size = UDim2.fromScale(0.46, 0.46)
+	innerCircle.BackgroundTransparency = 1
+	innerCircle.BorderSizePixel = 0
+	innerCircle.ZIndex = zBase + 3
+	innerCircle.Parent = holder
+	addCorner(innerCircle, 999)
+	local innerStroke = addStroke(innerCircle, 1, 0.35, Color3.fromRGB(160, 166, 178))
+
+	local barA = Instance.new("Frame")
+	barA.AnchorPoint = Vector2.new(0.5, 0.5)
+	barA.Position = UDim2.fromScale(0.5, 0.5)
+	barA.Size = UDim2.new(0.76, 0, 0, 1)
+	barA.Rotation = 30
+	barA.BorderSizePixel = 0
+	barA.ZIndex = zBase + 3
+	barA.Parent = holder
+
+	local barB = Instance.new("Frame")
+	barB.AnchorPoint = Vector2.new(0.5, 0.5)
+	barB.Position = UDim2.fromScale(0.5, 0.5)
+	barB.Size = UDim2.new(0.76, 0, 0, 1)
+	barB.Rotation = -30
+	barB.BorderSizePixel = 0
+	barB.ZIndex = zBase + 3
+	barB.Parent = holder
+
+	local sigilLbl = Instance.new("TextLabel")
+	sigilLbl.AnchorPoint = Vector2.new(0.5, 0.5)
+	sigilLbl.Position = UDim2.fromScale(0.5, 0.5)
+	sigilLbl.Size = UDim2.fromScale(0.62, 0.62)
+	sigilLbl.BackgroundTransparency = 1
+	sigilLbl.Font = Enum.Font.GothamBlack
+	sigilLbl.TextScaled = true
+	sigilLbl.Text = "🕳️"
+	sigilLbl.ZIndex = zBase + 4
+	sigilLbl.Parent = holder
+
+	local accents = {}
+	local offsets = {
+		UDim2.new(0.5, 0, 0, 1),
+		UDim2.new(0.5, 0, 1, -1),
+		UDim2.new(0, 1, 0.5, 0),
+		UDim2.new(1, -1, 0.5, 0),
+	}
+	for _, pos in ipairs(offsets) do
+		local mark = Instance.new("Frame")
+		mark.AnchorPoint = Vector2.new(0.5, 0.5)
+		mark.Position = pos
+		mark.Size = UDim2.fromOffset(4, 4)
+		mark.Rotation = 45
+		mark.BorderSizePixel = 0
+		mark.ZIndex = zBase + 5
+		mark.Parent = holder
+		table.insert(accents, mark)
+	end
+
+	return {
+		holder = holder,
+		outerStroke = outerStroke,
+		hexStroke = hexStroke,
+		innerStroke = innerStroke,
+		barA = barA,
+		barB = barB,
+		sigilLbl = sigilLbl,
+		accents = accents,
+	}
+end
+
+local function applyEmblemStyle(emblem, rune, alphaMultiplier)
+	if not emblem then
+		return
+	end
+	local mult = alphaMultiplier or 1
+	emblem.outerStroke.Color = rune.Ring
+	emblem.outerStroke.Transparency = math.clamp(1 - (0.9 * mult), 0, 1)
+	emblem.hexStroke.Color = rune.Accent
+	emblem.hexStroke.Transparency = math.clamp(1 - (0.85 * mult), 0, 1)
+	emblem.innerStroke.Color = rune.Muted
+	emblem.innerStroke.Transparency = math.clamp(1 - (0.65 * mult), 0, 1)
+	emblem.barA.BackgroundColor3 = rune.Muted
+	emblem.barA.BackgroundTransparency = math.clamp(1 - (0.45 * mult), 0, 1)
+	emblem.barB.BackgroundColor3 = rune.Muted
+	emblem.barB.BackgroundTransparency = math.clamp(1 - (0.45 * mult), 0, 1)
+	emblem.sigilLbl.Text = rune.sigil
+	emblem.sigilLbl.TextColor3 = rune.Text
+	emblem.sigilLbl.TextTransparency = math.clamp(1 - mult, 0, 1)
+	for _, m in ipairs(emblem.accents) do
+		m.BackgroundColor3 = rune.Accent
+		m.BackgroundTransparency = math.clamp(1 - mult, 0, 1)
+	end
 end
 
 local function getInsetMouse()
@@ -525,66 +735,6 @@ local function isPlayerDead(player)
 	return not hum or hum.Health <= 0
 end
 
-local function hookChatListeners()
-	local hookedChannels = {}
-	local function bindChannel(channel)
-		if not channel or not channel:IsA("TextChannel") or hookedChannels[channel] then
-			return
-		end
-		hookedChannels[channel] = true
-		trackConn(channel.MessageReceived:Connect(function(textChatMessage)
-			if State.Terminated or not State.DeadChat or not textChatMessage then
-				return
-			end
-			local source = textChatMessage.TextSource
-			local sender = source and Players:GetPlayerByUserId(source.UserId)
-			local chName = channel.Name:lower()
-			local isDeadChannel = chName:find("dead") or chName:find("spec") or chName:find("ghost")
-			if (sender and isPlayerDead(sender)) or isDeadChannel then
-				local who = sender and sender.DisplayName or "Unknown"
-				local key = tostring(textChatMessage.MessageId or "") .. "|" .. who .. "|" .. tostring(textChatMessage.Text or "")
-				if not SeenLegacyMessages[key] then
-					SeenLegacyMessages[key] = true
-					print("[THE WATCHER][DEAD CHAT][" .. channel.Name .. "] " .. who .. ": " .. tostring(textChatMessage.Text))
-				end
-			end
-		end))
-	end
-
-	pcall(function()
-		for _, desc in ipairs(TextChatService:GetDescendants()) do
-			bindChannel(desc)
-		end
-		trackConn(TextChatService.DescendantAdded:Connect(function(desc)
-			if not State.Terminated then
-				bindChannel(desc)
-			end
-		end))
-	end)
-
-	task.spawn(function()
-		local events = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
-		local onMsg = events and events:FindFirstChild("OnMessageDoneFiltering")
-		if onMsg and onMsg:IsA("RemoteEvent") then
-			trackConn(onMsg.OnClientEvent:Connect(function(data)
-				if State.Terminated or not State.DeadChat or type(data) ~= "table" then
-					return
-				end
-				local speaker = tostring(data.FromSpeaker or "")
-				local msg = tostring(data.Message or "")
-				local plr = Players:FindFirstChild(speaker)
-				if plr and isPlayerDead(plr) and msg ~= "" then
-					local key = speaker .. "|" .. msg .. "|" .. tostring(data.ID or "")
-					if not SeenLegacyMessages[key] then
-						SeenLegacyMessages[key] = true
-						print("[THE WATCHER][DEAD CHAT] " .. plr.DisplayName .. ": " .. msg)
-					end
-				end
-			end))
-		end
-	end)
-end
-
 local function containerHasTool(container, matcher)
 	if not container then
 		return false
@@ -675,7 +825,7 @@ local function countKnifeHolders()
 	return count
 end
 
--- Wall Hop: lower jump height + aggressive flick
+-- Wall Hop: manual button/hold ONLY (NO JumpRequest auto-trigger on spacebar)
 local WallHop = {
 	Enabled = false,
 	HoldingButton = false,
@@ -689,7 +839,6 @@ local WallHop = {
 	LastHop = 0,
 	FlickToken = 0,
 	ActiveFlick = nil,
-	Conn = nil,
 }
 
 local function getWallNormal(rootPart)
@@ -828,24 +977,9 @@ local function setWallHopEnabled(enabled)
 			WallHop.ActiveFlick = nil
 		end
 	end
-	if WallHop.Enabled and not WallHop.Conn then
-		WallHop.Conn = trackConn(UserInputService.JumpRequest:Connect(function()
-			if not WallHop.Enabled or State.Terminated then
-				return
-			end
-			performWallHop(State.WallHopMode == "V1")
-		end))
-	elseif not WallHop.Enabled and WallHop.Conn then
-		if WallHop.Conn.Connected then
-			pcall(function()
-				WallHop.Conn:Disconnect()
-			end)
-		end
-		WallHop.Conn = nil
-	end
 end
 
--- Anti-Fling, Spectate & Fling
+-- Anti-Fling (throttled outside RenderStepped hot-loop)
 local function applyAntiFling()
 	local char = LocalPlayer.Character
 	if not char then
@@ -1101,14 +1235,10 @@ local function triggerGunInteractions(gunInst, gunPart)
 	end
 	for _, root in ipairs(searchRoots) do
 		for _, desc in ipairs(root:GetDescendants()) do
-			if desc:IsA("ProximityPrompt") then
-				pcall(function()
-					fireproximityprompt(desc)
-				end)
-			elseif desc:IsA("ClickDetector") then
-				pcall(function()
-					fireclickdetector(desc)
-				end)
+			if desc:IsA("ProximityPrompt") and fireproximityprompt then
+				pcall(fireproximityprompt, desc)
+			elseif desc:IsA("ClickDetector") and fireclickdetector then
+				pcall(fireclickdetector, desc)
 			end
 		end
 	end
@@ -1161,11 +1291,7 @@ local function grabDroppedGun()
 			end)
 		end
 		ActiveGrabTask = nil
-		if playerHasGun(LocalPlayer) then
-			setStatus("Grabbed gun")
-		else
-			setStatus("Grab Gun: returned")
-		end
+		setStatus(playerHasGun(LocalPlayer) and "Grabbed gun" or "Grab Gun: returned")
 	end)
 end
 
@@ -1603,151 +1729,6 @@ local function ensureGunVisuals(gunInst, adorneePart)
 	GunHighlight.Enabled = true
 end
 
-local function hash2(x, y, seed)
-	local n = math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123
-	return n - math.floor(n)
-end
-
-local function valueNoise2(x, y, seed)
-	local ix = math.floor(x)
-	local iy = math.floor(y)
-	local fx = x - ix
-	local fy = y - iy
-	local ux = fx * fx * (3 - 2 * fx)
-	local uy = fy * fy * (3 - 2 * fy)
-	local a = hash2(ix, iy, seed)
-	local b = hash2(ix + 1, iy, seed)
-	local c = hash2(ix, iy + 1, seed)
-	local d = hash2(ix + 1, iy + 1, seed)
-	return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy
-end
-
-local function fbm2(x, y, seed)
-	local val = 0
-	local amp = 0.55
-	local freq = 1
-	for _ = 1, 3 do
-		val += valueNoise2(x * freq, y * freq, seed) * amp
-		freq *= 2.05
-		amp *= 0.5
-	end
-	return val
-end
-
-local function rasterizeSmokeEye(editable, w, h, timeSec, blinkAmt)
-	local buf = buffer.create(w * h * 4)
-	local cx = (w - 1) * 0.5
-	local cy = (h - 1) * 0.5
-	local rx = w * 0.43
-	local ry = h * 0.27
-	local irisR = math.min(rx, ry) * 0.88
-
-	for y = 0, h - 1 do
-		for x = 0, w - 1 do
-			local xAbs = math.abs(x - cx) / rx
-			local lidHalf = 0
-			if xAbs < 1.04 then
-				local pinch = (1 - math.min(xAbs, 1) ^ 2) ^ 0.88
-				lidHalf = ry * pinch * (1 - blinkAmt * 0.94)
-			end
-			local dy = math.abs(y - cy)
-			local lidDist = math.abs(dy - lidHalf)
-			local insideEye = (xAbs < 1) and (dy < lidHalf)
-			local n1 = fbm2(x * 0.085 + timeSec * 0.35, y * 0.085 - timeSec * 0.22, 1.3)
-			local n2 = fbm2(x * 0.16 - timeSec * 0.25, y * 0.16 + timeSec * 0.31, 4.7)
-			local wisp = (n1 * 0.65 + n2 * 0.35)
-			local cornerMask = math.exp(-((xAbs - 0.96) * 7.5) ^ 2) * math.exp(-((y - cy) * 0.22) ^ 2)
-			local lidGlow = math.exp(-(lidDist / 3.4) ^ 2) * (0.45 + wisp * 0.95)
-			local outerSmoke = math.exp(-((dy - lidHalf) / 9.5) ^ 2) * math.max(0, wisp - 0.38) * 1.35
-			if y > cy then
-				outerSmoke *= 0.65
-			end
-			local dxIris = x - cx
-			local dyIris = y - cy
-			local distIris = math.sqrt(dxIris * dxIris + dyIris * dyIris)
-			local irisRing = math.exp(-((distIris - irisR * 0.82) / 2.2) ^ 2) * (0.4 + wisp * 0.7)
-			local irisMask = 1 - math.clamp((distIris - irisR * 0.68) / 5.5, 0, 1)
-			local lum = lidGlow * 0.95 + cornerMask * 0.85 + outerSmoke * 0.75 + irisRing * 0.55
-			if insideEye then
-				lum = lum * 0.55 + (wisp * 0.24) * (1 - irisMask * 0.85)
-			end
-			lum = math.clamp(lum, 0, 1)
-			local alpha = math.clamp(lum * 1.15, 0, 0.98)
-			if distIris < irisR * 0.62 and insideEye then
-				lum = 0.02
-				alpha = 0.96
-			end
-			local idx = (y * w + x) * 4
-			local v = math.clamp(math.floor(lum * 245 + 0.5), 0, 255)
-			local a = math.clamp(math.floor(alpha * 255 + 0.5), 0, 255)
-			buffer.writeu8(buf, idx, v)
-			buffer.writeu8(buf, idx + 1, v)
-			buffer.writeu8(buf, idx + 2, math.min(255, v + 4))
-			buffer.writeu8(buf, idx + 3, a)
-		end
-	end
-	pcall(function()
-		editable:WritePixelsBuffer(Vector2.zero, Vector2.new(w, h), buf)
-	end)
-end
-
-local function buildWatcherEyeLogo(parent)
-	local W, H = 128, 84
-	local editable = nil
-	if AssetService and AssetService.CreateEditableImage then
-		local ok, img = pcall(function()
-			return AssetService:CreateEditableImage({ Size = Vector2.new(W, H) })
-		end)
-		if ok and img then
-			editable = img
-		end
-	end
-	if editable then
-		local imgLabel = Instance.new("ImageLabel")
-		imgLabel.Name = "WatcherSmokeEye"
-		imgLabel.Size = UDim2.fromScale(1, 1)
-		imgLabel.BackgroundTransparency = 1
-		imgLabel.BorderSizePixel = 0
-		imgLabel.Active = false
-		imgLabel.ZIndex = 2
-		imgLabel.Parent = parent
-		if pcall(function()
-			imgLabel.ImageContent = Content.fromObject(editable)
-		end) then
-			rasterizeSmokeEye(editable, W, H, 0, 0)
-			WatcherEyeRuntime = { mode = "editable", editable = editable, w = W, h = H, lastRedraw = 0 }
-			return
-		end
-		pcall(function()
-			editable:Destroy()
-		end)
-	end
-	local box = Instance.new("Frame")
-	box.Size = UDim2.fromScale(1, 1)
-	box.BackgroundTransparency = 1
-	box.Active = false
-	box.Parent = parent
-	local mist = Instance.new("Frame")
-	mist.AnchorPoint = Vector2.new(0.5, 0.5)
-	mist.Position = UDim2.fromScale(0.5, 0.5)
-	mist.Size = UDim2.new(0.98, 0, 0.64, 0)
-	mist.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
-	mist.BackgroundTransparency = 0.25
-	mist.Active = false
-	mist.Parent = box
-	addCorner(mist, 999)
-	local mistStroke = addStroke(mist, 2.2, 0.25, Color3.fromRGB(220, 224, 232))
-	local iris = Instance.new("Frame")
-	iris.AnchorPoint = Vector2.new(0.5, 0.5)
-	iris.Position = UDim2.fromScale(0.5, 0.5)
-	iris.Size = UDim2.fromOffset(30, 30)
-	iris.BackgroundColor3 = Color3.fromRGB(4, 4, 6)
-	iris.Active = false
-	iris.Parent = mist
-	addCorner(iris, 999)
-	WatcherEyeRuntime = { mode = "fallback", mist = mist, mistStroke = mistStroke, iris = iris }
-end
-
 local function applyThemeAndTransparency()
 	local th = currentTheme()
 	local t = State.UiTransparency
@@ -1793,6 +1774,17 @@ local function applyThemeAndTransparency()
 		end
 	end
 
+	applyEmblemStyle(WatermarkEmblem, th, 0.16)
+	applyEmblemStyle(FloatingWatcherEmblem, th, 0.95)
+
+	if FloatingWatcherBtn and FloatingWatcherBtn.Parent then
+		FloatingWatcherBtn.BackgroundColor3 = th.Surface
+		FloatingWatcherBtn.BackgroundTransparency = math.clamp(t * 0.4, 0, 0.55)
+	end
+	if FloatingWatcherStroke and FloatingWatcherStroke.Parent then
+		FloatingWatcherStroke.Color = th.Ring
+	end
+
 	if ThemeDropdownBtnRef then
 		ThemeDropdownBtnRef.Text = State.Theme
 	end
@@ -1801,18 +1793,18 @@ local function applyThemeAndTransparency()
 		local active = State[key] == true
 		btn.Text = active and "ON" or "OFF"
 		btn.BackgroundColor3 = active and th.Accent or th.Control
-		btn.TextColor3 = (active and State.Theme == "Ivory") and COLOR_BLACK or th.Text
+		btn.TextColor3 = (active and State.Theme == "Soul Rune") and COLOR_BLACK or th.Text
 	end
 	for name, btn in pairs(TabButtons) do
 		local active = (name == State.ActiveTab)
 		btn.BackgroundColor3 = active and th.Accent or th.Control
-		btn.TextColor3 = (active and State.Theme == "Ivory") and COLOR_BLACK or th.Text
+		btn.TextColor3 = (active and State.Theme == "Soul Rune") and COLOR_BLACK or th.Text
 	end
 	if WallHopModeBtnRef then
 		local isV2 = State.WallHopMode == "V2"
 		WallHopModeBtnRef.Text = State.WallHopMode
-		WallHopModeBtnRef.BackgroundColor3 = isV2 and COLOR_WALLHOP_ACCENT or th.Control
-		WallHopModeBtnRef.TextColor3 = COLOR_WHITE
+		WallHopModeBtnRef.BackgroundColor3 = isV2 and th.Accent or th.Control
+		WallHopModeBtnRef.TextColor3 = th.Text
 	end
 	if ToggleKeyBtnRef then
 		ToggleKeyBtnRef.Text = State.ListeningForToggleKey and "..." or State.UiToggleKey.Name
@@ -1820,11 +1812,11 @@ local function applyThemeAndTransparency()
 	if FloatingWallHopBtn then
 		local active = State.WallHop == true
 		FloatingWallHopBtn.Text = active and ("WH\n" .. State.WallHopMode .. " ON") or ("WH\n" .. State.WallHopMode)
-		FloatingWallHopBtn.BackgroundColor3 = COLOR_WHITE
+		FloatingWallHopBtn.BackgroundColor3 = active and th.Accent or th.Surface
 		FloatingWallHopBtn.BackgroundTransparency = active and 0.12 or 0.35
-		FloatingWallHopBtn.TextColor3 = active and COLOR_WALLHOP_ACCENT or COLOR_BLACK
+		FloatingWallHopBtn.TextColor3 = th.Text
 		if FloatingWallHopStroke then
-			FloatingWallHopStroke.Color = active and COLOR_WALLHOP_ACCENT or COLOR_BLACK
+			FloatingWallHopStroke.Color = th.Ring
 			FloatingWallHopStroke.Transparency = 0.05
 		end
 	end
@@ -2053,7 +2045,9 @@ local function buildUi()
 	FloatingWallHopBtn = nil
 	FloatingWallHopStroke = nil
 	FloatingWatcherBtn = nil
-	WatcherEyeRuntime = nil
+	FloatingWatcherStroke = nil
+	FloatingWatcherEmblem = nil
+	WatermarkEmblem = nil
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "TheWatcherGui"
@@ -2063,21 +2057,24 @@ local function buildUi()
 	gui.Parent = guiParent
 	ScreenGuiRef = gui
 
+	-- Floating Rune Minimize Button (replaces EditableImage smoke-eye)
 	local watcherBtn = Instance.new("TextButton")
-	watcherBtn.Name = "WatcherFloatingEye"
-	watcherBtn.Size = UDim2.fromOffset(128, 84)
+	watcherBtn.Name = "WatcherFloatingRune"
+	watcherBtn.Size = UDim2.fromOffset(64, 64)
 	watcherBtn.Position = UDim2.new(State.WatcherBtnPos[1], State.WatcherBtnPos[2], State.WatcherBtnPos[3], State.WatcherBtnPos[4])
-	watcherBtn.BackgroundTransparency = 1
+	watcherBtn.BorderSizePixel = 0
 	watcherBtn.Text = ""
 	watcherBtn.Active = true
 	watcherBtn.AutoButtonColor = false
 	watcherBtn.Visible = false
 	watcherBtn.ZIndex = 25
 	watcherBtn.Parent = gui
-	buildWatcherEyeLogo(watcherBtn)
+	addCorner(watcherBtn, 12)
+	FloatingWatcherStroke = addStroke(watcherBtn, 2, 0, COLOR_BLACK)
+	FloatingWatcherEmblem = buildFiveLayerEmblem(watcherBtn, 56, 26, false)
 	FloatingWatcherBtn = watcherBtn
 
-	attachDrag("WatcherEye", watcherBtn, watcherBtn, {
+	attachDrag("WatcherRune", watcherBtn, watcherBtn, {
 		threshold = 5,
 		onRelease = function(dragState)
 			if dragState.moved then
@@ -2092,17 +2089,15 @@ local function buildUi()
 		end,
 	})
 
+	-- Floating Wall Hop Button (themed to active rune, manual only)
 	local wallBtn = Instance.new("TextButton")
 	wallBtn.Name = "WallHopFloatingBtn"
-	wallBtn.Size = UDim2.fromOffset(54, 54)
+	wallBtn.Size = UDim2.fromOffset(58, 54)
 	wallBtn.Position = UDim2.new(State.WallHopBtnPos[1], State.WallHopBtnPos[2], State.WallHopBtnPos[3], State.WallHopBtnPos[4])
-	wallBtn.BackgroundColor3 = COLOR_WHITE
-	wallBtn.BackgroundTransparency = 0.35
 	wallBtn.BorderSizePixel = 0
 	wallBtn.Text = "WH\n" .. State.WallHopMode
 	wallBtn.Font = Enum.Font.GothamBlack
 	wallBtn.TextSize = 10
-	wallBtn.TextColor3 = COLOR_BLACK
 	wallBtn.Active = true
 	wallBtn.AutoButtonColor = false
 	wallBtn.ZIndex = 20
@@ -2136,6 +2131,7 @@ local function buildUi()
 		end,
 	})
 
+	-- Main Panel: centered on load, freely draggable
 	local panel = Instance.new("Frame")
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Size = UDim2.fromOffset(PANEL_WIDTH, PANEL_HEIGHT)
@@ -2149,11 +2145,24 @@ local function buildUi()
 	table.insert(SkinnedBorders, addStroke(panel, 2, 0, COLOR_BLACK))
 	panelRef = panel
 
+	-- Background 5-layer rune watermark behind content
+	local watermarkHolder = Instance.new("Frame")
+	watermarkHolder.Name = "RuneWatermark"
+	watermarkHolder.AnchorPoint = Vector2.new(0.5, 0.5)
+	watermarkHolder.Position = UDim2.fromScale(0.5, 0.54)
+	watermarkHolder.Size = UDim2.fromOffset(210, 210)
+	watermarkHolder.BackgroundTransparency = 1
+	watermarkHolder.BorderSizePixel = 0
+	watermarkHolder.ZIndex = 0
+	watermarkHolder.Parent = panel
+	WatermarkEmblem = buildFiveLayerEmblem(watermarkHolder, 210, 0, false)
+
 	local header = Instance.new("Frame")
 	header.Size = UDim2.new(1, -16, 0, HEADER_HEIGHT)
 	header.Position = UDim2.fromOffset(8, 8)
 	header.BorderSizePixel = 0
 	header.Active = true
+	header.ZIndex = 4
 	header.Parent = panel
 	addCorner(header, 6)
 	table.insert(SkinnedPanels, header)
@@ -2168,6 +2177,7 @@ local function buildUi()
 	title.Font = Enum.Font.GothamBlack
 	title.TextSize = 13
 	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.ZIndex = 5
 	title.Parent = header
 	table.insert(SkinnedText, title)
 
@@ -2178,6 +2188,7 @@ local function buildUi()
 	minBtn.Text = "-"
 	minBtn.Font = Enum.Font.GothamBlack
 	minBtn.TextSize = 15
+	minBtn.ZIndex = 5
 	minBtn.Parent = header
 	addCorner(minBtn, 4)
 	table.insert(SkinnedControls, minBtn)
@@ -2192,6 +2203,7 @@ local function buildUi()
 	closeBtn.Text = "X"
 	closeBtn.Font = Enum.Font.GothamBlack
 	closeBtn.TextSize = 12
+	closeBtn.ZIndex = 5
 	closeBtn.Parent = header
 	addCorner(closeBtn, 4)
 	table.insert(SkinnedControls, closeBtn)
@@ -2215,6 +2227,7 @@ local function buildUi()
 	tabBar.Size = UDim2.new(1, -16, 0, 30)
 	tabBar.Position = UDim2.fromOffset(8, 56)
 	tabBar.BackgroundTransparency = 1
+	tabBar.ZIndex = 4
 	tabBar.Parent = panel
 
 	local tabLayout = Instance.new("UIListLayout")
@@ -2235,6 +2248,7 @@ local function buildUi()
 		page.CanvasSize = UDim2.fromOffset(0, 0)
 		page.ClipsDescendants = true
 		page.Visible = false
+		page.ZIndex = 4
 		page.Parent = panel
 
 		local layout = Instance.new("UIListLayout")
@@ -2259,6 +2273,7 @@ local function buildUi()
 		btn.Text = tabName
 		btn.Font = Enum.Font.GothamBlack
 		btn.TextSize = 10
+		btn.ZIndex = 5
 		btn.Parent = tabBar
 		addCorner(btn, 5)
 		table.insert(SkinnedBorders, addStroke(btn, 1.5, 0, COLOR_BLACK))
@@ -2277,36 +2292,32 @@ local function buildUi()
 	statusBar.TextSize = 10
 	statusBar.TextXAlignment = Enum.TextXAlignment.Left
 	statusBar.Text = "Ready"
+	statusBar.ZIndex = 5
 	statusBar.Parent = panel
 	table.insert(SkinnedMuted, statusBar)
 	StatusLabelRef = statusBar
 
-	local function addToggleRow(parent, labelText, key, accentColor, order)
+	-- Clean toggle row (no colored strip/pip anywhere)
+	local function addToggleRow(parent, labelText, key, order)
 		local row = Instance.new("Frame")
 		row.Size = UDim2.new(1, -6, 0, 34)
 		row.BorderSizePixel = 0
 		row.LayoutOrder = order
+		row.ZIndex = 5
 		row.Parent = parent
 		addCorner(row, 5)
 		table.insert(SkinnedRows, row)
 		table.insert(SkinnedBorders, addStroke(row, 1.5, 0, COLOR_BLACK))
 
-		local pip = Instance.new("Frame")
-		pip.Size = UDim2.fromOffset(6, 16)
-		pip.Position = UDim2.new(0, 8, 0.5, -8)
-		pip.BackgroundColor3 = accentColor
-		pip.BorderSizePixel = 0
-		pip.Parent = row
-		addCorner(pip, 3)
-
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, -96, 1, 0)
-		lbl.Position = UDim2.fromOffset(22, 0)
+		lbl.Size = UDim2.new(1, -86, 1, 0)
+		lbl.Position = UDim2.fromOffset(10, 0)
 		lbl.BackgroundTransparency = 1
 		lbl.Text = labelText
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 12
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.ZIndex = 6
 		lbl.Parent = row
 		table.insert(SkinnedText, lbl)
 
@@ -2317,6 +2328,7 @@ local function buildUi()
 		btn.Text = "OFF"
 		btn.Font = Enum.Font.GothamBlack
 		btn.TextSize = 11
+		btn.ZIndex = 6
 		btn.Parent = row
 		addCorner(btn, 4)
 		table.insert(SkinnedBorders, addStroke(btn, 1.25, 0, COLOR_BLACK))
@@ -2327,20 +2339,20 @@ local function buildUi()
 		end))
 	end
 
-	-- TAB 1: ESP
+	-- TAB 1: ESP (Dead Chat removed)
 	local espPage = TabPages.ESP
-	addToggleRow(espPage, "Murderer", "Murderer", ROLE_COLORS.Murderer, 1)
-	addToggleRow(espPage, "Sheriff", "Sheriff", ROLE_COLORS.Sheriff, 2)
-	addToggleRow(espPage, "Innocent", "Innocent", ROLE_COLORS.Innocent, 3)
-	addToggleRow(espPage, "Dead", "Dead", ROLE_COLORS.Dead, 4)
-	addToggleRow(espPage, "Ghost ESP", "GhostEsp", ROLE_COLORS.Murderer, 5)
-	addToggleRow(espPage, "Chams", "Chams", COLOR_WHITE, 6)
-	addToggleRow(espPage, "Outlines", "Outlines", COLOR_WHITE, 7)
-	addToggleRow(espPage, "Names", "Names", COLOR_WHITE, 8)
-	addToggleRow(espPage, "Lines", "Lines", COLOR_WHITE, 9)
-	addToggleRow(espPage, "Box", "Box", COLOR_WHITE, 10)
-	addToggleRow(espPage, "GUN", "Gun", GUN_COLOR, 11)
-	addToggleRow(espPage, "Coin (Farthest)", "Coin", COIN_COLOR, 12)
+	addToggleRow(espPage, "Murderer", "Murderer", 1)
+	addToggleRow(espPage, "Sheriff", "Sheriff", 2)
+	addToggleRow(espPage, "Innocent", "Innocent", 3)
+	addToggleRow(espPage, "Dead", "Dead", 4)
+	addToggleRow(espPage, "Ghost ESP", "GhostEsp", 5)
+	addToggleRow(espPage, "Chams", "Chams", 6)
+	addToggleRow(espPage, "Outlines", "Outlines", 7)
+	addToggleRow(espPage, "Names", "Names", 8)
+	addToggleRow(espPage, "Lines", "Lines", 9)
+	addToggleRow(espPage, "Box", "Box", 10)
+	addToggleRow(espPage, "GUN", "Gun", 11)
+	addToggleRow(espPage, "Coin (Farthest)", "Coin", 12)
 
 	do
 		local row = Instance.new("Frame")
@@ -2391,12 +2403,10 @@ local function buildUi()
 		persistState()
 	end)
 
-	addToggleRow(espPage, "Dead Chat", "DeadChat", DEAD_CHAT_COLOR, 15)
-
-	-- TAB 2: CHARACTER
+	-- TAB 2: CHARACTER (Grab Gun moved to Teleports)
 	local charPage = TabPages.Character
 	charPage.ClipsDescendants = true
-	addToggleRow(charPage, "Wall Hop", "WallHop", COLOR_WALLHOP_ACCENT, 1)
+	addToggleRow(charPage, "Wall Hop (Button Only)", "WallHop", 1)
 
 	do
 		local row = Instance.new("Frame")
@@ -2438,16 +2448,16 @@ local function buildUi()
 		end))
 	end
 
-	addToggleRow(charPage, "Anti-Fling", "AntiFling", COLOR_WHITE, 3)
-	addToggleRow(charPage, "Spectate", "Spectate", ROLE_COLORS.Sheriff, 4)
-	addToggleRow(charPage, "WalkSpeed", "WalkSpeedEnabled", COLOR_WHITE, 5)
+	addToggleRow(charPage, "Anti-Fling", "AntiFling", 3)
+	addToggleRow(charPage, "Spectate", "Spectate", 4)
+	addToggleRow(charPage, "WalkSpeed", "WalkSpeedEnabled", 5)
 	WalkSpeedUI = makeSliderWithBox(charPage, "WalkSpeed", WALK_SPEED_MIN, WALK_SPEED_MAX, State.WalkSpeed, 6, function(val)
 		State.WalkSpeed = val
 		syncCharacterStats(false)
 		persistState()
 	end)
 
-	addToggleRow(charPage, "Jump Height", "JumpHeightEnabled", COLOR_WHITE, 7)
+	addToggleRow(charPage, "Jump Height", "JumpHeightEnabled", 7)
 	JumpHeightUI = makeSliderWithBox(charPage, "Jump Height", JUMP_HEIGHT_MIN, JUMP_HEIGHT_MAX, State.JumpHeight, 8, function(val)
 		State.JumpHeight = val
 		syncCharacterStats(false)
@@ -2525,15 +2535,15 @@ local function buildUi()
 		local flingBtn = Instance.new("TextButton")
 		flingBtn.Size = UDim2.new(1, -16, 0, 26)
 		flingBtn.Position = UDim2.fromOffset(8, 72)
-		flingBtn.BackgroundColor3 = COLOR_WALLHOP_ACCENT
 		flingBtn.BorderSizePixel = 0
 		flingBtn.Text = "Fling"
 		flingBtn.Font = Enum.Font.GothamBlack
 		flingBtn.TextSize = 11
-		flingBtn.TextColor3 = COLOR_WHITE
 		flingBtn.Parent = flingCard
 		addCorner(flingBtn, 4)
-		addStroke(flingBtn, 1.25, 0, COLOR_BLACK)
+		table.insert(SkinnedControls, flingBtn)
+		table.insert(SkinnedText, flingBtn)
+		table.insert(SkinnedBorders, addStroke(flingBtn, 1.25, 0, COLOR_BLACK))
 
 		trackConn(ddBtn.MouseButton1Click:Connect(function()
 			refreshPlayerDropdownList()
@@ -2549,23 +2559,7 @@ local function buildUi()
 		end))
 	end
 
-	do
-		local grabBtn = Instance.new("TextButton")
-		grabBtn.Size = UDim2.new(1, -6, 0, 34)
-		grabBtn.LayoutOrder = 10
-		grabBtn.BackgroundColor3 = GUN_COLOR
-		grabBtn.BorderSizePixel = 0
-		grabBtn.Text = "Grab Gun"
-		grabBtn.Font = Enum.Font.GothamBlack
-		grabBtn.TextSize = 12
-		grabBtn.TextColor3 = COLOR_BLACK
-		grabBtn.Parent = charPage
-		addCorner(grabBtn, 5)
-		addStroke(grabBtn, 1.5, 0, COLOR_BLACK)
-		trackConn(grabBtn.MouseButton1Click:Connect(grabDroppedGun))
-	end
-
-	-- TAB 3: TELEPORTS (Murderer, Sheriff, Map, Lobby, Player)
+	-- TAB 3: TELEPORTS (Grab Gun moved here)
 	local tpPage = TabPages.Teleports
 	local function addTpButton(labelText, order, handler)
 		local btn = Instance.new("TextButton")
@@ -2583,7 +2577,9 @@ local function buildUi()
 		trackConn(btn.MouseButton1Click:Connect(handler))
 	end
 
-	addTpButton("TP to Murderer", 1, function()
+	addTpButton("Grab Gun", 1, grabDroppedGun)
+
+	addTpButton("TP to Murderer", 2, function()
 		for _, plr in ipairs(Players:GetPlayers()) do
 			if plr ~= LocalPlayer and not isPlayerDead(plr) and getPlayerRole(plr) == "Murderer" then
 				local r = getCharacterRoot(plr)
@@ -2596,7 +2592,7 @@ local function buildUi()
 		setStatus("TP: no Murderer found")
 	end)
 
-	addTpButton("TP to Sheriff", 2, function()
+	addTpButton("TP to Sheriff", 3, function()
 		for _, plr in ipairs(Players:GetPlayers()) do
 			if plr ~= LocalPlayer and not isPlayerDead(plr) and getPlayerRole(plr) == "Sheriff" then
 				local r = getCharacterRoot(plr)
@@ -2609,7 +2605,7 @@ local function buildUi()
 		setStatus("TP: no Sheriff found")
 	end)
 
-	addTpButton("TP to Map", 3, function()
+	addTpButton("TP to Map", 4, function()
 		local cf = findMapAnchor()
 		if cf and teleportToCFrame(cf) then
 			setStatus("TP -> Map")
@@ -2618,7 +2614,7 @@ local function buildUi()
 		end
 	end)
 
-	addTpButton("TP to Lobby", 4, function()
+	addTpButton("TP to Lobby", 5, function()
 		local cf = findLobbyAnchor()
 		if cf and teleportToCFrame(cf) then
 			setStatus("TP -> Lobby")
@@ -2627,7 +2623,7 @@ local function buildUi()
 		end
 	end)
 
-	addTpButton("TP to Player", 5, function()
+	addTpButton("TP to Player", 6, function()
 		local query = (TargetBoxRef and TargetBoxRef.Text) or State.TargetPlayerName
 		local target = findTargetPlayer(query)
 		local r = target and getCharacterRoot(target)
@@ -2692,10 +2688,10 @@ local function buildUi()
 		table.insert(SkinnedBorders, addStroke(row, 1.5, 0, COLOR_BLACK))
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, -126, 1, 0)
+		lbl.Size = UDim2.new(1, -150, 1, 0)
 		lbl.Position = UDim2.fromOffset(10, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Text = "Theme"
+		lbl.Text = "Rune Theme"
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 12
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -2703,8 +2699,8 @@ local function buildUi()
 		table.insert(SkinnedText, lbl)
 
 		local ddBtn = Instance.new("TextButton")
-		ddBtn.Size = UDim2.fromOffset(108, 24)
-		ddBtn.Position = UDim2.new(1, -116, 0.5, -12)
+		ddBtn.Size = UDim2.fromOffset(132, 24)
+		ddBtn.Position = UDim2.new(1, -140, 0.5, -12)
 		ddBtn.BorderSizePixel = 0
 		ddBtn.Text = State.Theme
 		ddBtn.Font = Enum.Font.GothamBlack
@@ -2717,7 +2713,7 @@ local function buildUi()
 		ThemeDropdownBtnRef = ddBtn
 
 		local list = Instance.new("ScrollingFrame")
-		list.Size = UDim2.new(1, -6, 0, 150)
+		list.Size = UDim2.new(1, -6, 0, 160)
 		list.LayoutOrder = 3
 		list.BackgroundColor3 = COLOR_BLACK
 		list.BorderSizePixel = 0
@@ -2734,13 +2730,13 @@ local function buildUi()
 		tLayout.Padding = UDim.new(0, 3)
 		tLayout.Parent = list
 
-		for _, themeName in ipairs(THEME_ORDER) do
+		for _, themeName in ipairs(RUNE_ORDER) do
 			local th = THEMES[themeName]
 			local opt = Instance.new("TextButton")
 			opt.Size = UDim2.new(1, -4, 0, 28)
 			opt.BackgroundColor3 = th.Primary
 			opt.BorderSizePixel = 0
-			opt.Text = themeName
+			opt.Text = th.sigil .. "  " .. themeName
 			opt.Font = Enum.Font.GothamBlack
 			opt.TextSize = 11
 			opt.TextColor3 = th.Text
@@ -2760,8 +2756,8 @@ local function buildUi()
 		end))
 	end
 
-	addToggleRow(setPage, "FullBright", "FullBright", COLOR_WHITE, 4)
-	addToggleRow(setPage, "Night Mode", "NightMode", COLOR_WHITE, 5)
+	addToggleRow(setPage, "FullBright", "FullBright", 4)
+	addToggleRow(setPage, "Night Mode", "NightMode", 5)
 
 	TransparencyUI = makeSliderWithBox(setPage, "UI Transparency", 0, 0.7, State.UiTransparency, 6, function(val)
 		State.UiTransparency = math.clamp(val, 0, 0.7)
@@ -2791,15 +2787,15 @@ local function buildUi()
 		local unloadBtn = Instance.new("TextButton")
 		unloadBtn.Size = UDim2.new(1, -6, 0, 32)
 		unloadBtn.LayoutOrder = 8
-		unloadBtn.BackgroundColor3 = COLOR_WALLHOP_ACCENT
 		unloadBtn.BorderSizePixel = 0
 		unloadBtn.Text = "Unload Script"
 		unloadBtn.Font = Enum.Font.GothamBlack
 		unloadBtn.TextSize = 11
-		unloadBtn.TextColor3 = COLOR_WHITE
 		unloadBtn.Parent = setPage
 		addCorner(unloadBtn, 5)
-		addStroke(unloadBtn, 1.5, 0, COLOR_BLACK)
+		table.insert(SkinnedControls, unloadBtn)
+		table.insert(SkinnedText, unloadBtn)
+		table.insert(SkinnedBorders, addStroke(unloadBtn, 1.5, 0, COLOR_BLACK))
 		trackConn(unloadBtn.MouseButton1Click:Connect(function()
 			if type(terminateAll) == "function" then
 				terminateAll()
@@ -2878,21 +2874,15 @@ terminateAll = function()
 	table.clear(GunCandidates)
 	clearCoinPool()
 	clearGunVisuals()
-	if WatcherEyeRuntime and WatcherEyeRuntime.editable then
-		pcall(function()
-			WatcherEyeRuntime.editable:Destroy()
-		end)
-	end
-	WatcherEyeRuntime = nil
 	if VisualFolder then VisualFolder:Destroy() VisualFolder = nil end
 	if OverlayGui then OverlayGui:Destroy() OverlayGui = nil end
 	if ScreenGuiRef then ScreenGuiRef:Destroy() ScreenGuiRef = nil end
-	if env.UnloadAceEsp == terminateAll then
-		env.UnloadAceEsp = nil
+	if env.UnloadWatcher == terminateAll then
+		env.UnloadWatcher = nil
 	end
 end
 
-env.UnloadAceEsp = terminateAll
+env.UnloadWatcher = terminateAll
 
 for _, name in ipairs({ "TheWatcherGui", "AceEspGui", "TheWatcherVisuals", "AceEspVisuals", "TheWatcherOverlay", "AceEspOverlay" }) do
 	local old = guiParent:FindFirstChild(name)
@@ -2905,7 +2895,6 @@ ensureVisualFolder()
 ensureOverlayGui()
 buildUi()
 persistState()
-hookChatListeners()
 setWallHopEnabled(State.WallHop)
 syncCharacterStats(false)
 applyLighting()
@@ -3006,25 +2995,14 @@ local coinSortTimer = 0
 local gunFallbackTimer = 0
 local healTimer = 0
 local playerListTimer = 0
-local watcherClock = 0
+local antiFlingTimer = 0
+local statsSyncTimer = 0
 
 trackConn(RunService.RenderStepped:Connect(function(dt)
 	if State.Terminated then
 		return
 	end
 	stepDrags()
-
-	watcherClock += dt
-	if FloatingWatcherBtn and FloatingWatcherBtn.Visible and WatcherEyeRuntime then
-		local cycle = watcherClock % 4.8
-		local blink = (cycle < 0.14) and math.sin((cycle / 0.14) * math.pi) or 0
-		if WatcherEyeRuntime.mode == "editable" and (watcherClock - WatcherEyeRuntime.lastRedraw) >= 0.08 then
-			WatcherEyeRuntime.lastRedraw = watcherClock
-			rasterizeSmokeEye(WatcherEyeRuntime.editable, WatcherEyeRuntime.w, WatcherEyeRuntime.h, watcherClock, blink)
-		elseif WatcherEyeRuntime.mode == "fallback" then
-			WatcherEyeRuntime.iris.Size = UDim2.fromOffset(30, math.max(4, 30 * (1 - blink * 0.85)))
-		end
-	end
 
 	if State.WallHop and WallHop.HoldingButton then
 		performWallHop(State.WallHopMode == "V1")
@@ -3047,8 +3025,17 @@ trackConn(RunService.RenderStepped:Connect(function(dt)
 		healContainersIfWiped()
 	end
 
-	applyAntiFling()
-	syncCharacterStats(false)
+	antiFlingTimer += dt
+	if antiFlingTimer >= ANTI_FLING_INTERVAL then
+		antiFlingTimer = 0
+		applyAntiFling()
+	end
+
+	statsSyncTimer += dt
+	if statsSyncTimer >= STATS_SYNC_INTERVAL then
+		statsSyncTimer = 0
+		syncCharacterStats(false)
+	end
 
 	local now = os.clock()
 	local camera = Workspace.CurrentCamera
