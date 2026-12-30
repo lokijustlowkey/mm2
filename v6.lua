@@ -130,7 +130,7 @@ local ROLE_COLORS = {
 	Innocent = Color3.fromRGB(32, 235, 102),
 	Dead = Color3.fromRGB(255, 255, 255),
 }
-local GUN_COLOR = Color3.fromRGB(16, 255, 92)
+local GUN_COLOR = Color3.fromRGB(0, 255, 72)
 local COIN_COLOR = Color3.fromRGB(235, 214, 112)
 local DEAD_CHAT_COLOR = Color3.fromRGB(175, 182, 194)
 
@@ -141,7 +141,9 @@ local HEADER_HEIGHT = 44
 local MAX_COIN_HIGHLIGHTS = 48
 local COIN_MAX_COUNT_DEFAULT = 150
 local COIN_MAX_COUNT_MAX = 1000
-local COIN_FULL_MAP_RANGE = 10000
+local COIN_RANGE_MIN = 25
+local COIN_RANGE_MAX = 600
+local COIN_RANGE_DEFAULT = 180
 local ROLE_SCAN_INTERVAL = 0.2
 local COIN_SORT_INTERVAL = 0.25
 local GUN_FALLBACK_INTERVAL = 0.75
@@ -204,6 +206,7 @@ local State = {
 	Gun = saved.Gun ~= false,
 	Coin = saved.Coin ~= false,
 	CoinMaxCount = math.clamp(math.round(tonumber(saved.CoinMaxCount) or COIN_MAX_COUNT_DEFAULT), 0, COIN_MAX_COUNT_MAX),
+	CoinRange = math.clamp(tonumber(saved.CoinRange) or COIN_RANGE_DEFAULT, COIN_RANGE_MIN, COIN_RANGE_MAX),
 	DeadChat = saved.DeadChat == true,
 	GhostEsp = saved.GhostEsp ~= false,
 
@@ -253,6 +256,7 @@ local function persistState()
 		Gun = State.Gun,
 		Coin = State.Coin,
 		CoinMaxCount = State.CoinMaxCount,
+		CoinRange = State.CoinRange,
 		DeadChat = State.DeadChat,
 		GhostEsp = State.GhostEsp,
 		WallHop = State.WallHop,
@@ -306,7 +310,6 @@ local VisualFolder = nil
 local OverlayGui = nil
 local GunBillboard = nil
 local GunHighlight = nil
-local GunSelectionBox = nil
 local ToggleButtons = {}
 local TabPages = {}
 local TabButtons = {}
@@ -318,6 +321,7 @@ local PlayerDropdownBtnRef = nil
 local PlayerDropdownListRef = nil
 local TargetBoxRef = nil
 local StatusLabelRef = nil
+local CoinRangeUI = nil
 local WalkSpeedUI = nil
 local JumpHeightUI = nil
 local TransparencyUI = nil
@@ -343,6 +347,7 @@ local SkinnedText = {}
 local SkinnedMuted = {}
 local SavedPartCollisions = {}
 local ActiveFlingTask = nil
+local ActiveGrabTask = nil
 local SpectateTargetPlayer = nil
 
 local function currentTheme()
@@ -883,8 +888,21 @@ local function applyAntiFling()
 	end
 end
 
-local function findTargetPlayer(queryText)
+local function normalizeTargetQuery(queryText)
 	local q = string.lower((queryText or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+	local parenStart = q:find(" (", 1, true)
+	if parenStart then
+		q = q:sub(1, parenStart - 1)
+	end
+	return q
+end
+
+local function formatPlayerLabel(player)
+	return string.format("%s (%s)", player.Name, player.DisplayName)
+end
+
+local function findTargetPlayer(queryText)
+	local q = normalizeTargetQuery(queryText)
 	if q == "" then
 		return nil
 	end
@@ -1016,6 +1034,141 @@ local function findLobbyAnchor()
 	return nil
 end
 
+local function getAdorneePart(inst)
+	if not inst or not inst.Parent then
+		return nil
+	end
+	if inst:IsA("BasePart") then
+		return inst
+	end
+	if inst:IsA("Model") then
+		return inst.PrimaryPart
+			or inst:FindFirstChild("Handle", true)
+			or inst:FindFirstChildWhichIsA("BasePart", true)
+	end
+	if inst:IsA("Tool") then
+		return inst:FindFirstChild("Handle", true)
+			or inst:FindFirstChildWhichIsA("BasePart", true)
+	end
+	return nil
+end
+
+local function isPlayerOwnedInstance(inst)
+	for _, plr in ipairs(Players:GetPlayers()) do
+		local char = plr.Character
+		if char and inst:IsDescendantOf(char) then
+			return true
+		end
+		local bp = plr:FindFirstChildOfClass("Backpack")
+		if bp and inst:IsDescendantOf(bp) then
+			return true
+		end
+	end
+	return false
+end
+
+local function findDroppedGunPart(allowFallback)
+	for inst in pairs(GunCandidates) do
+		if not inst.Parent then
+			GunCandidates[inst] = nil
+		elseif not isPlayerOwnedInstance(inst) then
+			local part = getAdorneePart(inst)
+			if part then
+				return inst, part
+			end
+		end
+	end
+	if allowFallback then
+		local direct = Workspace:FindFirstChild("GunDrop", true)
+		if direct and not isPlayerOwnedInstance(direct) then
+			GunCandidates[direct] = true
+			local part = getAdorneePart(direct)
+			if part then
+				return direct, part
+			end
+		end
+	end
+	return nil, nil
+end
+
+local function triggerGunInteractions(gunInst, gunPart)
+	local searchRoots = {}
+	if gunInst and gunInst.Parent then
+		table.insert(searchRoots, gunInst)
+	end
+	if gunPart and gunPart.Parent and gunPart ~= gunInst then
+		table.insert(searchRoots, gunPart)
+	end
+	for _, root in ipairs(searchRoots) do
+		for _, desc in ipairs(root:GetDescendants()) do
+			if desc:IsA("ProximityPrompt") then
+				pcall(function()
+					fireproximityprompt(desc)
+				end)
+			elseif desc:IsA("ClickDetector") then
+				pcall(function()
+					fireclickdetector(desc)
+				end)
+			end
+		end
+	end
+end
+
+local function grabDroppedGun()
+	local gunInst, gunPart = findDroppedGunPart(true)
+	if not gunInst or not gunPart then
+		setStatus("Grab Gun: no dropped gun found")
+		return
+	end
+	local myChar = LocalPlayer.Character
+	local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	if not myRoot then
+		setStatus("Grab Gun: missing root")
+		return
+	end
+
+	if ActiveGrabTask then
+		task.cancel(ActiveGrabTask)
+		ActiveGrabTask = nil
+	end
+
+	local returnCF = myRoot.CFrame
+	setStatus("Grabbing gun...")
+
+	ActiveGrabTask = task.spawn(function()
+		local deadline = os.clock() + 0.85
+		while os.clock() < deadline and not State.Terminated do
+			local inst, part = findDroppedGunPart(true)
+			local r = getCharacterRoot(LocalPlayer)
+			if not inst or not part or not r or playerHasGun(LocalPlayer) then
+				break
+			end
+			pcall(function()
+				r.AssemblyLinearVelocity = Vector3.zero
+				r.AssemblyAngularVelocity = Vector3.zero
+				r.CFrame = part.CFrame * CFrame.new(0, 0.5, 0)
+			end)
+			triggerGunInteractions(inst, part)
+			RunService.Heartbeat:Wait()
+		end
+
+		local r = getCharacterRoot(LocalPlayer)
+		if r then
+			pcall(function()
+				r.AssemblyLinearVelocity = Vector3.zero
+				r.AssemblyAngularVelocity = Vector3.zero
+				r.CFrame = returnCF
+			end)
+		end
+		ActiveGrabTask = nil
+		if playerHasGun(LocalPlayer) then
+			setStatus("Grabbed gun")
+		else
+			setStatus("Grab Gun: returned")
+		end
+	end)
+end
+
 local function flingTargetPlayer()
 	local target = findTargetPlayer(State.TargetPlayerName)
 	if not target then
@@ -1044,7 +1197,6 @@ local function flingTargetPlayer()
 		end
 	end
 
-	-- Snap on the first frame immediately before entering the Heartbeat latch loop
 	pcall(function()
 		myRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, -1.1)
 		myRoot.AssemblyLinearVelocity = Vector3.new(0, 180, 0)
@@ -1154,7 +1306,6 @@ local function ensureVisualFolder()
 	table.clear(CoinPool)
 	GunBillboard = nil
 	GunHighlight = nil
-	GunSelectionBox = nil
 	return folder
 end
 
@@ -1293,25 +1444,6 @@ local function hookPlayer(player)
 	end
 end
 
-local function getAdorneePart(inst)
-	if not inst or not inst.Parent then
-		return nil
-	end
-	if inst:IsA("BasePart") then
-		return inst
-	end
-	if inst:IsA("Model") then
-		return inst.PrimaryPart
-			or inst:FindFirstChild("Handle", true)
-			or inst:FindFirstChildWhichIsA("BasePart", true)
-	end
-	if inst:IsA("Tool") then
-		return inst:FindFirstChild("Handle", true)
-			or inst:FindFirstChildWhichIsA("BasePart", true)
-	end
-	return nil
-end
-
 local function isCoinInstance(inst)
 	if not inst:IsA("BasePart") and not inst:IsA("Model") then
 		return false
@@ -1352,20 +1484,6 @@ local function isGunCandidate(inst)
 		and (n:find("drop") or n:find("revolver") or n:find("pistol") or n:find("weapon"))
 	then
 		return true
-	end
-	return false
-end
-
-local function isPlayerOwnedInstance(inst)
-	for _, plr in ipairs(Players:GetPlayers()) do
-		local char = plr.Character
-		if char and inst:IsDescendantOf(char) then
-			return true
-		end
-		local bp = plr:FindFirstChildOfClass("Backpack")
-		if bp and inst:IsDescendantOf(bp) then
-			return true
-		end
 	end
 	return false
 end
@@ -1427,7 +1545,6 @@ end
 
 local function clearGunVisuals()
 	if GunHighlight then GunHighlight:Destroy() GunHighlight = nil end
-	if GunSelectionBox then GunSelectionBox:Destroy() GunSelectionBox = nil end
 	if GunBillboard then GunBillboard:Destroy() GunBillboard = nil end
 end
 
@@ -1474,49 +1591,16 @@ local function ensureGunVisuals(gunInst, adorneePart)
 		hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 		hl.FillColor = GUN_COLOR
 		hl.OutlineColor = GUN_COLOR
-		hl.FillTransparency = 0.08
+		hl.FillTransparency = 1
 		hl.OutlineTransparency = 0.0
 		hl.Parent = folder
 		GunHighlight = hl
 	end
 	GunHighlight.Adornee = target
+	GunHighlight.FillTransparency = 1
+	GunHighlight.OutlineColor = GUN_COLOR
+	GunHighlight.OutlineTransparency = 0.0
 	GunHighlight.Enabled = true
-
-	if not GunSelectionBox or not GunSelectionBox.Parent then
-		local sb = Instance.new("SelectionBox")
-		sb.Name = "WatcherGunBox"
-		sb.Color3 = GUN_COLOR
-		sb.LineThickness = 0.14
-		sb.SurfaceTransparency = 0.65
-		sb.SurfaceColor3 = GUN_COLOR
-		sb.Parent = folder
-		GunSelectionBox = sb
-	end
-	GunSelectionBox.Adornee = adorneePart
-end
-
-local function findDroppedGunPart(allowFallback)
-	for inst in pairs(GunCandidates) do
-		if not inst.Parent then
-			GunCandidates[inst] = nil
-		elseif not isPlayerOwnedInstance(inst) then
-			local part = getAdorneePart(inst)
-			if part then
-				return inst, part
-			end
-		end
-	end
-	if allowFallback then
-		local direct = Workspace:FindFirstChild("GunDrop", true)
-		if direct and not isPlayerOwnedInstance(direct) then
-			GunCandidates[direct] = true
-			local part = getAdorneePart(direct)
-			if part then
-				return direct, part
-			end
-		end
-	end
-	return nil, nil
 end
 
 local function hash2(x, y, seed)
@@ -1757,13 +1841,15 @@ local function refreshPlayerDropdownList()
 	end
 	for _, plr in ipairs(Players:GetPlayers()) do
 		if plr ~= LocalPlayer then
+			local label = formatPlayerLabel(plr)
 			local item = Instance.new("TextButton")
-			item.Size = UDim2.new(1, -4, 0, 26)
+			item.Size = UDim2.new(1, -4, 0, 24)
 			item.BackgroundColor3 = COLOR_BLACK
 			item.BorderSizePixel = 0
-			item.Text = plr.Name
+			item.Text = label
 			item.Font = Enum.Font.GothamBold
 			item.TextSize = 11
+			item.TextTruncate = Enum.TextTruncate.AtEnd
 			item.TextColor3 = COLOR_WHITE
 			item.Parent = PlayerDropdownListRef
 			addCorner(item, 4)
@@ -1774,7 +1860,7 @@ local function refreshPlayerDropdownList()
 					TargetBoxRef.Text = plr.Name
 				end
 				if PlayerDropdownBtnRef then
-					PlayerDropdownBtnRef.Text = plr.Name
+					PlayerDropdownBtnRef.Text = label
 				end
 				PlayerDropdownListRef.Visible = false
 				if State.Spectate then
@@ -1960,6 +2046,7 @@ local function buildUi()
 	PlayerDropdownListRef = nil
 	TargetBoxRef = nil
 	StatusLabelRef = nil
+	CoinRangeUI = nil
 	WalkSpeedUI = nil
 	JumpHeightUI = nil
 	TransparencyUI = nil
@@ -2005,7 +2092,6 @@ local function buildUi()
 		end,
 	})
 
-	-- Boxy white / semi-transparent white Wall Hop button
 	local wallBtn = Instance.new("TextButton")
 	wallBtn.Name = "WallHopFloatingBtn"
 	wallBtn.Size = UDim2.fromOffset(54, 54)
@@ -2055,6 +2141,7 @@ local function buildUi()
 	panel.Size = UDim2.fromOffset(PANEL_WIDTH, PANEL_HEIGHT)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
 	panel.BorderSizePixel = 0
+	panel.ClipsDescendants = true
 	panel.Active = true
 	panel.Parent = gui
 	addCorner(panel, 8)
@@ -2299,10 +2386,16 @@ local function buildUi()
 		end))
 	end
 
-	addToggleRow(espPage, "Dead Chat", "DeadChat", DEAD_CHAT_COLOR, 14)
+	CoinRangeUI = makeSliderWithBox(espPage, "Coin Range", COIN_RANGE_MIN, COIN_RANGE_MAX, State.CoinRange, 14, function(val)
+		State.CoinRange = math.clamp(math.round(val), COIN_RANGE_MIN, COIN_RANGE_MAX)
+		persistState()
+	end)
+
+	addToggleRow(espPage, "Dead Chat", "DeadChat", DEAD_CHAT_COLOR, 15)
 
 	-- TAB 2: CHARACTER
 	local charPage = TabPages.Character
+	charPage.ClipsDescendants = true
 	addToggleRow(charPage, "Wall Hop", "WallHop", COLOR_WALLHOP_ACCENT, 1)
 
 	do
@@ -2365,6 +2458,7 @@ local function buildUi()
 		local flingCard = Instance.new("Frame")
 		flingCard.Size = UDim2.new(1, -6, 0, 108)
 		flingCard.BorderSizePixel = 0
+		flingCard.ClipsDescendants = true
 		flingCard.LayoutOrder = 9
 		flingCard.Parent = charPage
 		addCorner(flingCard, 5)
@@ -2398,15 +2492,35 @@ local function buildUi()
 		ddBtn.Size = UDim2.new(1, -16, 0, 26)
 		ddBtn.Position = UDim2.fromOffset(8, 40)
 		ddBtn.BorderSizePixel = 0
-		ddBtn.Text = (State.TargetPlayerName ~= "" and State.TargetPlayerName) or "Select Player (60s)"
+		ddBtn.Text = (State.TargetPlayerName ~= "" and State.TargetPlayerName) or "Select Player"
 		ddBtn.Font = Enum.Font.GothamBold
 		ddBtn.TextSize = 11
+		ddBtn.TextTruncate = Enum.TextTruncate.AtEnd
 		ddBtn.Parent = flingCard
 		addCorner(ddBtn, 4)
 		table.insert(SkinnedControls, ddBtn)
 		table.insert(SkinnedText, ddBtn)
 		table.insert(SkinnedBorders, addStroke(ddBtn, 1.25, 0, COLOR_BLACK))
 		PlayerDropdownBtnRef = ddBtn
+
+		local ddList = Instance.new("ScrollingFrame")
+		ddList.Size = UDim2.new(1, -16, 0, 74)
+		ddList.Position = UDim2.fromOffset(8, 70)
+		ddList.BackgroundColor3 = COLOR_BLACK
+		ddList.BorderSizePixel = 0
+		ddList.ScrollBarThickness = 4
+		ddList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		ddList.CanvasSize = UDim2.fromOffset(0, 0)
+		ddList.Visible = false
+		ddList.ZIndex = 30
+		ddList.Parent = flingCard
+		addCorner(ddList, 4)
+		addStroke(ddList, 1.5, 0, COLOR_BLACK)
+		PlayerDropdownListRef = ddList
+
+		local pLayout = Instance.new("UIListLayout")
+		pLayout.Padding = UDim.new(0, 3)
+		pLayout.Parent = ddList
 
 		local flingBtn = Instance.new("TextButton")
 		flingBtn.Size = UDim2.new(1, -16, 0, 26)
@@ -2421,34 +2535,34 @@ local function buildUi()
 		addCorner(flingBtn, 4)
 		addStroke(flingBtn, 1.25, 0, COLOR_BLACK)
 
-		local ddList = Instance.new("ScrollingFrame")
-		ddList.Size = UDim2.new(1, -16, 0, 96)
-		ddList.Position = UDim2.fromOffset(8, 102)
-		ddList.BackgroundColor3 = COLOR_BLACK
-		ddList.BorderSizePixel = 0
-		ddList.ScrollBarThickness = 4
-		ddList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-		ddList.CanvasSize = UDim2.fromOffset(0, 0)
-		ddList.Visible = false
-		ddList.ZIndex = 30
-		ddList.Parent = charPage
-		addCorner(ddList, 4)
-		addStroke(ddList, 1.5, 0, COLOR_BLACK)
-		PlayerDropdownListRef = ddList
-
-		local pLayout = Instance.new("UIListLayout")
-		pLayout.Padding = UDim.new(0, 3)
-		pLayout.Parent = ddList
-
 		trackConn(ddBtn.MouseButton1Click:Connect(function()
 			refreshPlayerDropdownList()
-			ddList.Visible = not ddList.Visible
+			local opening = not ddList.Visible
+			ddList.Visible = opening
+			flingBtn.Position = opening and UDim2.fromOffset(8, 150) or UDim2.fromOffset(8, 72)
+			flingCard.Size = opening and UDim2.new(1, -6, 0, 184) or UDim2.new(1, -6, 0, 108)
 		end))
 		trackConn(flingBtn.MouseButton1Click:Connect(function()
 			State.TargetPlayerName = box.Text
 			persistState()
 			flingTargetPlayer()
 		end))
+	end
+
+	do
+		local grabBtn = Instance.new("TextButton")
+		grabBtn.Size = UDim2.new(1, -6, 0, 34)
+		grabBtn.LayoutOrder = 10
+		grabBtn.BackgroundColor3 = GUN_COLOR
+		grabBtn.BorderSizePixel = 0
+		grabBtn.Text = "Grab Gun"
+		grabBtn.Font = Enum.Font.GothamBlack
+		grabBtn.TextSize = 12
+		grabBtn.TextColor3 = COLOR_BLACK
+		grabBtn.Parent = charPage
+		addCorner(grabBtn, 5)
+		addStroke(grabBtn, 1.5, 0, COLOR_BLACK)
+		trackConn(grabBtn.MouseButton1Click:Connect(grabDroppedGun))
 	end
 
 	-- TAB 3: TELEPORTS (Murderer, Sheriff, Map, Lobby, Player)
@@ -2735,6 +2849,10 @@ terminateAll = function()
 	if ActiveFlingTask then
 		task.cancel(ActiveFlingTask)
 		ActiveFlingTask = nil
+	end
+	if ActiveGrabTask then
+		task.cancel(ActiveGrabTask)
+		ActiveGrabTask = nil
 	end
 	setWallHopEnabled(false)
 	State.AntiFling = false
@@ -3056,7 +3174,7 @@ trackConn(RunService.RenderStepped:Connect(function(dt)
 		if coinSortTimer >= COIN_SORT_INTERVAL then
 			coinSortTimer = 0
 			local candidates = {}
-			local maxDistSq = COIN_FULL_MAP_RANGE * COIN_FULL_MAP_RANGE
+			local maxDistSq = State.CoinRange * State.CoinRange
 
 			for inst, part in pairs(CoinParts) do
 				if not inst.Parent or not part or not part.Parent then
